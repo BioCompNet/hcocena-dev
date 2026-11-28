@@ -50,15 +50,15 @@ clipboard. An answer may also contain the fields of several parts.
 }
 \examples{
 req <- hc_llm_enrichment(
-  genes = list(IFN = c("STAT1", "IRF7", "CXCL10")),
-  provider = "manual", verbose = FALSE
+    genes = list(IFN = c("STAT1", "IRF7", "CXCL10")),
+    provider = "manual", verbose = FALSE
 )
 answer <- paste0(
-  "Here is the result:\n```json\n",
-  '{"request_id": "', req$id, '", "results": [{"set": "IFN", ',
-  '"general_processes": "interferon signaling", ',
-  '"contextual_state": "antiviral state", "key_regulators": "STAT1"}]}',
-  "\n```"
+    "Here is the result:\n```json\n",
+    '{"request_id": "', req$id, '", "results": [{"set": "IFN", ',
+    '"general_processes": "interferon signaling", ',
+    '"contextual_state": "antiviral state", "key_regulators": "STAT1"}]}',
+    "\n```"
 )
 hc_llm_import(req, text = answer, model = "web chat", verbose = FALSE)
 }

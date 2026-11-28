@@ -21,6 +21,12 @@ Updated \code{HCoCenaExperiment}.
 \description{
 TF enrichment network-wide (S4 API)
 }
+\section{Data sent to external services}{
+
+The genes of the network are sent to the ChEA3 web service
+(maayanlab.cloud).
+}
+
 \examples{
 \donttest{
 # Queries the ChEA3 web service.

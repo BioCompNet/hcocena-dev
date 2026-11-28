@@ -117,14 +117,16 @@ function on the right, optionally next to the module heatmap.
 # Interpretations imported from a web chat answer (no API key needed):
 hc <- hc_example_data("clustered")
 hc <- hc_plot_cluster_heatmap(hc, file_name = FALSE)
-hc <- hc_llm_enrichment(hc, modules = "M1", provider = "manual",
-                        verbose = FALSE)
+hc <- hc_llm_enrichment(hc,
+    modules = "M1", provider = "manual",
+    verbose = FALSE
+)
 id <- hc_satellite(hc, "llm_enrichment_pending")$id
 answer <- paste0(
-  '{"request_id": "', id, '", "results": [{"set": "M1", ',
-  '"general_processes": "B cell receptor signaling", ',
-  '"contextual_state": "mature B cell program", ',
-  '"key_regulators": "PAX5 / EBF1"}]}'
+    '{"request_id": "', id, '", "results": [{"set": "M1", ',
+    '"general_processes": "B cell receptor signaling", ',
+    '"contextual_state": "mature B cell program", ',
+    '"key_regulators": "PAX5 / EBF1"}]}'
 )
 hc <- hc_llm_import(hc, text = answer, verbose = FALSE)
 p <- hc_plot_llm_enrichment(hc, with_heatmap = FALSE, save = FALSE)

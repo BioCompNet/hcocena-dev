@@ -115,7 +115,8 @@ the column order from the main module heatmap is reused when available.}
 
 \item{heatmap_col_order}{Legacy alias for \code{col_order}.}
 
-\item{gfc_scale_limits}{Optional numeric vector controlling the module-heatmap
+\item{gfc_scale_limits}{Optional numeric vector controlling the
+module-heatmap
 color scale limits used in upstream combined heatmaps (left/right hCoCena
 panel). Provide one positive number (\code{x} -> \code{c(-x, x)}) or two numbers
 (\code{c(min, max)}). If NULL, uses stored limits from the main heatmap when
@@ -127,10 +128,12 @@ graphics device.}
 \item{save_pdf}{Logical; if \code{TRUE} (default), export plots to
 \code{Upstream_Inference.pdf}.}
 
-\item{pdf_width}{Optional numeric width (inches) for \code{Upstream_Inference.pdf}.
+\item{pdf_width}{Optional numeric width (inches) for
+\code{Upstream_Inference.pdf}.
 If NULL (default), width is auto-estimated from content.}
 
-\item{pdf_height}{Optional numeric height (inches) for \code{Upstream_Inference.pdf}.
+\item{pdf_height}{Optional numeric height (inches) for
+\code{Upstream_Inference.pdf}.
 If NULL (default), height is auto-estimated from content.}
 
 \item{pdf_pointsize}{Numeric base pointsize used for the upstream PDF device.
@@ -193,20 +196,27 @@ heatmaps.
 module targets largely overlap (see \code{collapse_redundant}).
 }
 }
+\section{Data sent to external services}{
+
+The CollecTRI (OmniPath) and PROGENy networks are downloaded; no data
+of the analysis are sent.
+}
+
 \examples{
 if (requireNamespace("decoupleR", quietly = TRUE)) {
-  hc <- hc_example_data("clustered")
-  gmt <- system.file("extdata", "toy_celltype_markers.gmt",
-                     package = "hcocena")
-  # Pathways from a local GMT; TF regulons (`resources = "TF"`) need
-  # the `OmnipathR` (CollecTRI) or `dorothea` package.
-  hc <- hc_upstream_inference(
-    hc,
-    resources = "Pathway",
-    custom_pathway_gmt = c(CellTypes = gmt),
-    plot = FALSE,
-    save_pdf = FALSE
-  )
-  head(hc_satellite(hc, "upstream_inference")$selected_upstream_all)
+    hc <- hc_example_data("clustered")
+    gmt <- system.file("extdata", "toy_celltype_markers.gmt",
+        package = "hcocena"
+    )
+    # Pathways from a local GMT; TF regulons (`resources = "TF"`) need
+    # the `OmnipathR` (CollecTRI) or `dorothea` package.
+    hc <- hc_upstream_inference(
+        hc,
+        resources = "Pathway",
+        custom_pathway_gmt = c(CellTypes = gmt),
+        plot = FALSE,
+        save_pdf = FALSE
+    )
+    head(hc_satellite(hc, "upstream_inference")$selected_upstream_all)
 }
 }

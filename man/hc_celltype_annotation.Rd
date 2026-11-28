@@ -48,14 +48,17 @@ IDs/colors.}
 
 \item{qval}{Maximum adjusted p-value (\code{qvalue}) for significant terms.}
 
-\item{padj}{Multiple-testing correction method for \code{\link[clusterProfiler:enricher]{clusterProfiler::enricher()}}.}
+\item{padj}{Multiple-testing correction method for
+\code{\link[clusterProfiler:enricher]{clusterProfiler::enricher()}}.}
 
 \item{min_term_genes}{Minimum number of genes required per Enrichr term.}
 
-\item{min_gs_size}{Minimum gene-set size used in \code{\link[clusterProfiler:enricher]{clusterProfiler::enricher()}}
+\item{min_gs_size}{Minimum gene-set size used in
+\code{\link[clusterProfiler:enricher]{clusterProfiler::enricher()}}
 (\code{minGSSize}).}
 
-\item{max_gs_size}{Maximum gene-set size used in \code{\link[clusterProfiler:enricher]{clusterProfiler::enricher()}}
+\item{max_gs_size}{Maximum gene-set size used in
+\code{\link[clusterProfiler:enricher]{clusterProfiler::enricher()}}
 (\code{maxGSSize}).}
 
 \item{annotation_slot}{Backward-compatibility option when only one database
@@ -97,16 +100,23 @@ Updated \code{HCoCenaExperiment}.
 \description{
 Module cell-type annotation from Enrichr (S4 API)
 }
+\section{Data sent to external services}{
+
+Only the names of the requested Enrichr libraries are sent
+(maayanlab.cloud); the libraries are downloaded and the module genes are
+tested locally.
+}
+
 \examples{
 hc <- hc_example_data("clustered")
 gmt <- system.file("extdata", "toy_celltype_markers.gmt", package = "hcocena")
 # A local marker GMT instead of the default Enrichr libraries, so that the
 # example runs offline:
 hc <- hc_celltype_annotation(
-  hc,
-  databases = character(0),
-  custom_gmt_files = c(CellTypes = gmt),
-  export_excel = FALSE
+    hc,
+    databases = character(0),
+    custom_gmt_files = c(CellTypes = gmt),
+    export_excel = FALSE
 )
 hc_satellite(hc, "celltype_annotation")$selected_celltypes
 }

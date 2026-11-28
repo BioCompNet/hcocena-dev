@@ -21,11 +21,11 @@ dir.create(refdir, recursive = TRUE, showWarnings = FALSE)
 writeLines("ToySet\\\\tdescription\\\\tG1\\\\tG2", file.path(refdir, "hallmark.gmt"))
 hc <- hc_init()
 hc <- hc_set_paths(
-  hc,
-  dir_count_data = FALSE,
-  dir_annotation = FALSE,
-  dir_reference_files = paste0(normalizePath(refdir, winslash = "/"), "/"),
-  dir_output = tempdir()
+    hc,
+    dir_count_data = FALSE,
+    dir_annotation = FALSE,
+    dir_reference_files = paste0(normalizePath(refdir, winslash = "/"), "/"),
+    dir_output = tempdir()
 )
 hc <- hc_set_supp_files(hc, Hallmark = "hallmark.gmt")
 hc <- hc_read_supplementary(hc)

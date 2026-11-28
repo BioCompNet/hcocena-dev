@@ -6,9 +6,9 @@
 #' @noRd
 
 .hc_antilog_impl <- function(lx, base) {
-  lbx <- lx / base::log(base::exp(1), base = base)
-  result <- base::exp(lbx)
-  return(result)
+    lbx <- lx / base::log(base::exp(1), base = base)
+    result <- base::exp(lbx)
+    return(result)
 }
 
 #' Reverse a log transformation
@@ -23,5 +23,5 @@
 #' hc_antilog(c(1, 2, 3), base = 2)
 #' @export
 hc_antilog <- function(lx, base) {
-  .hc_antilog_impl(lx = lx, base = base)
+    .hc_antilog_impl(lx = lx, base = base)
 }

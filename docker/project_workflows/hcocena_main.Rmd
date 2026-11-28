@@ -125,14 +125,17 @@ sample_table$PatID <- sample_table$`Donor/Animal`
 sample_table$Timepoint_rough <- factor(sample_table$Timepoint_rough,
                                         levels = c("T1", "T2", "T3"))
 sample_table$Timepoint_rough_num <- as.numeric(sample_table$Timepoint_rough)
+# Sample IDs as rownames, so that hcocena can match them to the count columns
+# (a tibble would drop them, hence as.data.frame()).
+sample_table <- as.data.frame(sample_table)
+rownames(sample_table) <- sample_table$ID
 
-
-
+# Each layer is given as list(counts, annotation): the objects themselves, not
+# their names. A SummarizedExperiment or a MultiAssayExperiment works as well.
 hc <- hc_define_layers(
   hc,
   data_sets = list(
-    preterm = c("norm_data", "sample_table")
-
+    preterm = list(norm_data, sample_table)
   )
 )
 
@@ -156,15 +159,9 @@ hc <- hc_set_supp_files(
 
 ```{r data import}
 
-hc <- hc_read_data(
-  hc,
-  sep_counts = "\t",
-  sep_anno = "\t",
-  gene_symbol_col = "SYMBOL",
-  sample_col = "ID",
-  count_has_rn = FALSE,
-  anno_has_rn = FALSE
-)
+# The layers were given as objects and are already loaded; hc_read_data() only
+# sets up the output folder here. With file input it reads the files.
+hc <- hc_read_data(hc)
 
 hc <- hc_read_supplementary(hc)
 

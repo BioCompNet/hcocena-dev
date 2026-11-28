@@ -1,3 +1,75 @@
+# hcocena 0.99.13
+
+Changes from the first Bioconductor review round.
+
+## Bioconductor objects as input
+
+- `hc_define_layers()` accepts the layers as a `MultiAssayExperiment` (one
+  layer per experiment, sample annotation from its `colData()` and
+  `sampleMap()`), as a named list of `SummarizedExperiment` objects (new
+  arguments `assay` and `gene_symbol_col`), or as a named list of
+  `list(counts, annotation)` table pairs. Objects are imported directly;
+  `hc_read_data()` is only needed for file input.
+- Strings in `data_sets` are now always file names. Names of objects in the
+  session are no longer looked up with `get()`; pass the objects themselves.
+- `hc_set_paths()`: `dir_count_data`, `dir_annotation` and
+  `dir_reference_files` default to `FALSE`, so object input only needs
+  `dir_output`.
+
+## No package-level state
+
+- The internal functions no longer read and write an `hcobject` binding in
+  the package namespace. They take the list form of the object as an argument
+  and return the changed object; nothing is kept between calls.
+- Stored heatmaps no longer carry a copy of the analysis object in their
+  environments. Internal drivers are called with an empty evaluation
+  environment, so redrawing the module heatmap (e.g. with
+  `hc_change_grouping_parameter()`) no longer nests earlier plots and makes
+  the object grow.
+
+## Accessors and display
+
+- `show()` method for `HCoCenaExperiment`: layers with dimensions and cutoffs,
+  grouping variable, network, modules and stored results.
+- `hc_global_settings()`, `hc_layer_settings()` and `hc_paths()` return the
+  settings; they replace `methods::slot(hc_config(hc), ...)`.
+- Package help page `?hcocena`.
+- The module of every gene is also stored in `rowData()` of each layer
+  (columns `module` and `module_label`), so it stays with the data when a
+  layer is extracted from `hc_mae(hc)`.
+
+## Documentation
+
+- The vignette starts from `SummarizedExperiment` objects, compares hcocena
+  with related packages (WGCNA, CEMiTool, BioNERO, GWENA, MOFA2, mixOmics) and
+  lists which functions send data to external services; the help pages of
+  those functions have a section "Data sent to external services".
+- NEWS of 0.99.12 corrected: DoRAG is kept as the optional `"rag"` evidence
+  source of `hc_llm_enrichment()`.
+
+## Dependencies and robustness
+
+- `rlist` and `gtools` are no longer needed; `Cairo`, `plotly` and
+  `factoextra` moved to Suggests (without `plotly`, `hc_plot_cutoffs()` draws
+  the static plot).
+- Enrichr libraries are kept in the user cache with BiocFileCache (Suggests)
+  and reused across sessions; `refresh_db = TRUE` downloads them again.
+- `suppressWarnings()` replaced by checked handling of file operations and
+  number coercions.
+
+## Code structure and style
+
+- The longest internal functions were split into focused helpers with
+  explicit arguments and return values (functional enrichment, module
+  heatmap, upstream inference, knowledge network, cell-type annotation,
+  cell-type activity, module splitting); `R/hc_utils.R` and
+  `R/hc_longitudinal_endotypes.R` were split into topic files. Results are
+  unchanged.
+- Stored enrichment panels keep only small helper frames: the object after
+  `hc_functional_enrichment()` is about a third smaller.
+- Code reformatted (4-space indentation, hanging indents, lines wrapped at 80
+  characters where possible).
+
 # hcocena 0.99.12
 
 ## One simple function for LLM-based module interpretation
@@ -31,8 +103,11 @@
 - `hc_plot_module_function_llm()` is now `hc_plot_llm_enrichment()` and reads
   the slot `"llm_enrichment"`. The alias `hc_plot_module_function_gemini()` is
   gone.
-- Removed with the old function: DoRAG literature retrieval and the
-  enrichment-grounded interpretation level.
+- Removed with the old function: its separate DoRAG pipeline (the
+  `rag_response` interpretation and the `rag_*` options of
+  `hc_module_function_llm()`) and the old enrichment-grounded level. Literature
+  passages from a DoRAG server remain available only as one optional evidence
+  source of the grounded request (`evidence = "rag"`, `rag_url`).
 - `clipr` (Suggests) is used for clipboard access.
 - The prompt asks for `general_processes` as short phrases of at most about
   90 characters, without naming or listing individual genes or proteins.

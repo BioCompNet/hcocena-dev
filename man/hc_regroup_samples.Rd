@@ -67,14 +67,16 @@ A list with \code{hc}, per-layer \code{results}, \code{plots}, \code{parameters}
 \description{
 Builds a module-by-sample fold-change matrix for one or more layers, clusters
 samples hierarchically, and cuts each dendrogram into \code{k} groups. By default,
-this is a non-destructive preview: the input object, its variable of interest,
+this is a non-destructive preview: the input object, its variable of
+interest,
 module assignments, and annotation files are not changed.
 }
 \details{
 Fold changes are calculated for every gene in every sample relative to either
 that gene's mean across the layer or its mean in the configured control
 samples. Gene-level values are then averaged within the current modules. This
-follows the signed-ratio convention used by hCoCena: two-fold down is \code{-2}, no
+follows the signed-ratio convention used by hCoCena: two-fold down is \code{-2},
+no
 change is \code{1}, and two-fold up is \code{2}.
 }
 \examples{
@@ -84,12 +86,12 @@ preview$results$set1$clusters
 preview$results$set1$sample_gfc
 
 applied <- hc_regroup_samples(
-  hc,
-  layer = "all",
-  k = 2,
-  group_col = "module_profile_group",
-  apply = TRUE,
-  silent = TRUE
+    hc,
+    layer = "all",
+    k = 2,
+    group_col = "module_profile_group",
+    apply = TRUE,
+    silent = TRUE
 )
 hc <- applied$hc
 

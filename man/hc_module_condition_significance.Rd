@@ -85,9 +85,9 @@ Test module differences between conditions (S4 API)
 \examples{
 hc <- hc_example_data("clustered")
 hc <- hc_module_condition_significance(
-  hc,
-  condition_col = "group",
-  run_limma = FALSE,
-  export_excel = FALSE
+    hc,
+    condition_col = "group",
+    run_limma = FALSE,
+    export_excel = FALSE
 )
 }

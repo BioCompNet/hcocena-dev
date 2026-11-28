@@ -86,6 +86,12 @@ hc <- hc_define_layers(
   )
 )
 
+# Alternatively, give the layers as objects; they are imported directly and
+# hc_read_data() below is not needed:
+# hc <- hc_define_layers(hc, data_sets = list(RNA_Seq = se_rnaseq, Array = se_array))
+# hc <- hc_define_layers(hc, data_sets = my_multiassayexperiment)
+# hc <- hc_define_layers(hc, data_sets = list(RNA_Seq = list(counts_df, anno_df)))
+
 hc <- hc_set_supp_files(
   hc,
   Tf = "TFcat.txt",

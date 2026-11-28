@@ -78,7 +78,8 @@ Key tuning knobs:
 \item \code{max_no_networks}: optional upper bound for connected-component count.
 \item \code{min_node_fraction}: optional retained-node requirement relative to best
 available node count across tested cutoffs.
-\item \code{fallback_respect_base_filters}: whether \code{best_available} must respect the same
+\item \code{fallback_respect_base_filters}: whether \code{best_available} must respect the
+same
 base filters (\code{slope/components/nodes}).
 }
 }

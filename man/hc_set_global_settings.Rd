@@ -19,71 +19,91 @@ hc_set_global_settings(
 \arguments{
 \item{hc}{A \code{HCoCenaExperiment}.}
 
-\item{organism}{Specification of the organism needed for all TF-related analyses. Set to "human" for human data and "mouse" for mouse data. Currently, hCoCena only supports human and mouse data, however, all analysis steps not related to TFs can be applied to other organisms.}
+\item{organism}{Specification of the organism needed for all TF-related
+analyses. Set to "human" for human data and "mouse" for mouse data.
+Currently, hCoCena only supports human and mouse data, however, all
+analysis steps not related to TFs can be applied to other organisms.}
 
-\item{control_keyword}{Either 'none' if no controls are present (only possible when analysing one single dataset) or a string contained in the control sample descriptor of all annotation files, e.g. "healthy".
-The string must only be contained in the descriptor, e.g. "healthy" would work for "rhinovirusSetHealthy" and "influenzaSetHealthy", it does not have to match it perfectly.}
+\item{control_keyword}{Either 'none' if no controls are present (only
+possible when analysing one single dataset) or a string contained in the
+control sample descriptor of all annotation files, e.g. "healthy".
+The string must only be contained in the descriptor, e.g. "healthy" would
+work for "rhinovirusSetHealthy" and "influenzaSetHealthy", it does not
+have to match it perfectly.}
 
-\item{variable_of_interest}{The name of the column that mus be rpesent in all annotation files and which will be used for grouping samples, e.g., "condition"".}
+\item{variable_of_interest}{The name of the column that mus be rpesent in all
+annotation files and which will be used for grouping samples, e.g.,
+"condition"".}
 
-\item{min_nodes_number_for_network}{An integer. The minimum number of nodes in the subsequently created network that can define a graph component. Graph components with less nodes will be discarded. Default is 50.}
+\item{min_nodes_number_for_network}{An integer. The minimum number of nodes
+in the subsequently created network that can define a graph component.
+Graph components with less nodes will be discarded. Default is 50.}
 
-\item{min_nodes_number_for_cluster}{An integer. The minimum number of nodes that constitute a module/cluster when detecting community structures in the network. Default is 50.}
+\item{min_nodes_number_for_cluster}{An integer. The minimum number of nodes
+that constitute a module/cluster when detecting community structures in the
+network. Default is 50.}
 
-\item{range_GFC}{A float. Defines the maximum value the group fold changes (GFCs) can acquire, all values above this value or beneath its negative will be truncated. Default is 2.0.}
+\item{range_GFC}{A float. Defines the maximum value the group fold changes
+(GFCs) can acquire, all values above this value or beneath its negative
+will be truncated. Default is 2.0.}
 
-\item{layout_algorithm}{Layout algorithm used for the network. Supported values are:
-\code{"layout_with_stress"} (default), \code{"layout_with_sparse_stress"}, \code{"layout_with_fr"},
+\item{layout_algorithm}{Layout algorithm used for the network. Supported
+values are:
+\code{"layout_with_stress"} (default), \code{"layout_with_sparse_stress"},
+\code{"layout_with_fr"},
 \code{"layout_with_drl"}, \code{"layout_with_kk"} and \code{"cytoscape"}.
-The stress-based layouts require the optional \code{graphlayouts} package and are typically
+The stress-based layouts require the optional \code{graphlayouts} package and are
+typically
 more stable/readable than Fruchterman-Reingold for medium/large graphs.
 \code{"cytoscape"} uses an externally calculated Cytoscape layout.}
 
-\item{data_in_log}{Boolean. Whether or not the provided gene expression data is logged to the base of 2.}
+\item{data_in_log}{Boolean. Whether or not the provided gene expression data
+is logged to the base of 2.}
 }
 \value{
 Updated \code{HCoCenaExperiment}.
 }
 \description{
-Receives all settings that are globally valid, i.e., that are not dataset specific.
+Receives all settings that are globally valid, i.e., that are not dataset
+specific.
 }
 \examples{
 extdir <- paste0(
-  normalizePath(system.file("extdata", package = "hcocena"), winslash = "/"),
-  "/"
+    normalizePath(system.file("extdata", package = "hcocena"), winslash = "/"),
+    "/"
 )
 outdir <- file.path(tempdir(), "hcocena-global-settings")
 dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
 hc <- hc_init()
 hc <- hc_set_paths(
-  hc,
-  dir_count_data = extdir,
-  dir_annotation = extdir,
-  dir_reference_files = extdir,
-  dir_output = outdir
+    hc,
+    dir_count_data = extdir,
+    dir_annotation = extdir,
+    dir_reference_files = extdir,
+    dir_output = outdir
 )
 hc <- hc_define_layers(
-  hc,
-  data_sets = list(
-    Layer1 = c("toy_layer1_counts.tsv", "toy_layer1_anno.tsv"),
-    Layer2 = c("toy_layer2_counts.tsv", "toy_layer2_anno.tsv")
-  )
+    hc,
+    data_sets = list(
+        Layer1 = c("toy_layer1_counts.tsv", "toy_layer1_anno.tsv"),
+        Layer2 = c("toy_layer2_counts.tsv", "toy_layer2_anno.tsv")
+    )
 )
 hc <- hc_read_data(
-  hc,
-  sep_counts = "\t",
-  sep_anno = "\t",
-  gene_symbol_col = "SYMBOL",
-  sample_col = "SampleID",
-  count_has_rn = FALSE,
-  anno_has_rn = FALSE
+    hc,
+    sep_counts = "\t",
+    sep_anno = "\t",
+    gene_symbol_col = "SYMBOL",
+    sample_col = "SampleID",
+    count_has_rn = FALSE,
+    anno_has_rn = FALSE
 )
 hc <- hc_set_global_settings(
-  hc,
-  organism = "human",
-  control_keyword = "control",
-  variable_of_interest = "group",
-  data_in_log = TRUE
+    hc,
+    organism = "human",
+    control_keyword = "control",
+    variable_of_interest = "group",
+    data_in_log = TRUE
 )
-as.data.frame(methods::slot(hc_config(hc), "global"))
+as.data.frame(hc_global_settings(hc))
 }

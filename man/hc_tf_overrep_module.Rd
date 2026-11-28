@@ -24,6 +24,12 @@ Updated \code{HCoCenaExperiment}.
 \description{
 TF enrichment per module (S4 API)
 }
+\section{Data sent to external services}{
+
+The gene lists of the modules are sent to the ChEA3 web service
+(maayanlab.cloud).
+}
+
 \examples{
 \donttest{
 # Queries the ChEA3 web service.

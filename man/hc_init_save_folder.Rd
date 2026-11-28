@@ -11,13 +11,15 @@ hc_init_save_folder(hc, name, use_output_dir = FALSE)
 
 \item{name}{Folder name. Use \code{""} to write directly into \code{dir_output}.}
 
-\item{use_output_dir}{Boolean. If TRUE, ignore \code{name} and use \code{dir_output} directly.}
+\item{use_output_dir}{Boolean. If TRUE, ignore \code{name} and use \code{dir_output}
+directly.}
 }
 \value{
 Updated \code{HCoCenaExperiment}.
 }
 \description{
-A folder with the given name is created in the output directory. All analysis outputs will be saved to this folder.
+A folder with the given name is created in the output directory. All analysis
+outputs will be saved to this folder.
 }
 \examples{
 hc <- hc_example_data("prepared")

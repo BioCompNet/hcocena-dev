@@ -26,27 +26,29 @@
 #' table(hc_gene_to_cluster(hc)$color)
 #' @return A `HCoCenaExperiment`.
 #' @export
-hc_example_data <- function(stage = c("prepared", "after_part1",
-                                      "after_part2", "clustered"),
+hc_example_data <- function(stage = c(
+                                "prepared", "after_part1",
+                                "after_part2", "clustered"
+                            ),
                             dir_output = NULL) {
-  stage <- base::match.arg(stage)
-  # Unprefixed on purpose: pkgload shims `system.file()` for development
-  # loads, and `base::system.file()` would bypass that shim.
-  path <- system.file(
-    "extdata", base::paste0("hc_", stage, ".rds"),
-    package = "hcocena", mustWork = TRUE
-  )
-  hc <- base::readRDS(path)
+    stage <- base::match.arg(stage)
+    # Unprefixed on purpose: pkgload shims `system.file()` for development
+    # loads, and `base::system.file()` would bypass that shim.
+    path <- system.file(
+        "extdata", base::paste0("hc_", stage, ".rds"),
+        package = "hcocena", mustWork = TRUE
+    )
+    hc <- base::readRDS(path)
 
-  if (base::is.null(dir_output)) {
-    dir_output <- base::tempfile(pattern = "hcocena-example-")
-  }
-  dir_output <- .hc_normalize_path_value(dir_output, "dir_output")
-  base::dir.create(dir_output, recursive = TRUE, showWarnings = FALSE)
+    if (base::is.null(dir_output)) {
+        dir_output <- base::tempfile(pattern = "hcocena-example-")
+    }
+    dir_output <- .hc_normalize_path_value(dir_output, "dir_output")
+    base::dir.create(dir_output, recursive = TRUE, showWarnings = FALSE)
 
-  paths <- hc@config@paths
-  paths$dir_output <- .hc_path_with_trailing_slash(dir_output)
-  hc@config@paths <- paths
-  methods::validObject(hc)
-  hc
+    paths <- hc@config@paths
+    paths$dir_output <- .hc_path_with_trailing_slash(dir_output)
+    hc@config@paths <- paths
+    methods::validObject(hc)
+    hc
 }

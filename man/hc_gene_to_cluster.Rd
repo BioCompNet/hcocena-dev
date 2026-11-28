@@ -17,6 +17,11 @@ colour \code{"white"}.
 \description{
 Returns the mapping of every network gene to the module it was assigned to.
 }
+\details{
+The same assignment is stored in the \code{rowData()} of every layer
+(columns \code{module} and \code{module_label}), so it stays with the data when a
+layer is taken out of \code{hc_mae(hc)}.
+}
 \examples{
 hc <- hc_example_data("clustered")
 head(hc_gene_to_cluster(hc))

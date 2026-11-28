@@ -1,18 +1,23 @@
 #' Calculate Expression Variance And Rank
 #'
-#' To determine the most variable genes used as input for network calculations the function identifies the inflection point in a curve of the logged variance of ranked genes.
-#' The calculation of the inflection point is a fast approach to identify a first threshold for potentially interesting genes that describe differences in the data while excluding non-variable genes and thereby significantly reducing the calculation time during further analyses.
+#' To determine the most variable genes used as input for network calculations
+#' the function identifies the inflection point in a curve of the logged
+#' variance of ranked genes.
+#' The calculation of the inflection point is a fast approach to identify a
+#' first threshold for potentially interesting genes that describe differences
+#' in the data while excluding non-variable genes and thereby significantly
+#' reducing the calculation time during further analyses.
 #'
 #' @noRd
 
 rank_variance <- function(expr) {
-  # calculate variance:
-  var.df <- base::data.frame(variance = base::apply(expr, 1, stats::var))
-  var.df[["gene"]] <- base::rownames(expr)
-  # determine ranks base on decreasing variance:
-  var.df <- var.df[base::order(var.df[["variance"]], decreasing = TRUE), ]
-  var.df[["rank"]] <- base::seq_len(base::nrow(var.df))
-  return(var.df)
+    # calculate variance:
+    var.df <- base::data.frame(variance = base::apply(expr, 1, stats::var))
+    var.df[["gene"]] <- base::rownames(expr)
+    # determine ranks base on decreasing variance:
+    var.df <- var.df[base::order(var.df[["variance"]], decreasing = TRUE), ]
+    var.df[["rank"]] <- base::seq_len(base::nrow(var.df))
+    return(var.df)
 }
 
 #' Find Loess Span
@@ -20,16 +25,22 @@ rank_variance <- function(expr) {
 #' @noRd
 
 find_span <- function(var.df) {
-  for (i in base::rev(base::seq(0.5, 1, 0.01))) {
-    lo <- stats::loess(base::log(var.df$variance) ~ var.df$rank, span = i)
-    xl <- base::seq(base::min(var.df$rank), base::max(var.df$rank), (base::max(var.df$rank) - base::min(var.df$rank)) / 1000)
-    out <- stats::predict(lo, xl)
-    infl <- base::as.logical(base::diff(base::sign(base::diff(base::diff(out, differences = 1)))))
-    if (base::length(infl[infl == TRUE]) > 0) {
-      break
+    for (i in base::rev(base::seq(0.5, 1, 0.01))) {
+        lo <- stats::loess(base::log(var.df$variance) ~ var.df$rank, span = i)
+        xl <- base::seq(
+            base::min(var.df$rank),
+            base::max(var.df$rank),
+            (base::max(var.df$rank) - base::min(var.df$rank)) / 1000
+        )
+        out <- stats::predict(lo, xl)
+        infl <- base::as.logical(
+            base::diff(base::sign(base::diff(base::diff(out, differences = 1))))
+        )
+        if (base::length(infl[infl == TRUE]) > 0) {
+            break
+        }
     }
-  }
-  return(i)
+    return(i)
 }
 
 #' Plot Inflection Points:
@@ -37,33 +48,52 @@ find_span <- function(var.df) {
 #' @noRd
 
 plot_inflections <- function(var.df, i, setname = "my data") {
-  lo <- stats::loess(base::log(var.df$variance) ~ var.df$rank, span = i)
-  xl <- base::seq(base::min(var.df$rank), base::max(var.df$rank), (base::max(var.df$rank) - base::min(var.df$rank)) / 1000)
-  out <- stats::predict(lo, xl)
-  infl <- base::as.logical(base::diff(base::sign(base::diff(base::diff(out, differences = 1)))))
-  plot(var.df$rank, log(var.df$variance), type = "l", xlab = "Rank", ylab = "log(Variance)", main = setname)
-  graphics::points(xl[infl], out[infl], col = "red")
-  message(
-    setname,
-    ": Inflection points at the following #genes: ",
-    base::paste(base::ceiling(xl[infl]), collapse = ", ")
-  )
+    lo <- stats::loess(base::log(var.df$variance) ~ var.df$rank, span = i)
+    xl <- base::seq(
+        base::min(var.df$rank),
+        base::max(var.df$rank),
+        (base::max(var.df$rank) - base::min(var.df$rank)) / 1000
+    )
+    out <- stats::predict(lo, xl)
+    infl <- base::as.logical(
+        base::diff(base::sign(base::diff(base::diff(out, differences = 1))))
+    )
+    plot(
+        var.df$rank,
+        log(var.df$variance),
+        type = "l",
+        xlab = "Rank",
+        ylab = "log(Variance)",
+        main = setname
+    )
+    graphics::points(xl[infl], out[infl], col = "red")
+    message(
+        setname,
+        ": Inflection points at the following #genes: ",
+        base::paste(base::ceiling(xl[infl]), collapse = ", ")
+    )
 }
 
 
 #' Suggest Top Most Variant Genes
 #'
-#' For each dataset, calculate the inflection points of the logged variance of gene expression values.
+#' For each dataset, calculate the inflection points of the logged variance of
+#' gene expression values.
 #'  Returned values may be used for "topvar" in set_layer_settings().
 #' @noRd
 
 
-.hc_suggest_topvar_driver <- function() {
-  for (l in base::seq_along(hcobject[["layers"]])) {
-    var.df <- rank_variance(hcobject[["data"]][[base::paste0("set", l, "_counts")]])
-    i <- find_span(var.df = var.df)
-    plot_inflections(var.df = var.df, i = i, setname = hcobject[["layers_names"]][[l]])
-  }
+.hc_suggest_topvar_driver <- function(hcobject) {
+    on.exit(base::rm(hcobject), add = TRUE)
+    for (l in base::seq_along(hcobject[["layers"]])) {
+        var.df <- rank_variance(
+            hcobject[["data"]][[base::paste0("set", l, "_counts")]]
+        )
+        i <- find_span(var.df = var.df)
+        plot_inflections(
+            var.df = var.df,
+            i = i,
+            setname = hcobject[["layers_names"]][[l]]
+        )
+    }
 }
-
-

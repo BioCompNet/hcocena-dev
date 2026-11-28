@@ -29,18 +29,23 @@ hc_auto_set_paths(
 \arguments{
 \item{hc}{A \code{HCoCenaExperiment}.}
 
-\item{project_root_hint}{Optional local project root to prioritize if it exists.
+\item{project_root_hint}{Optional local project root to prioritize if it
+exists.
 If missing or not found, the current working directory is used.}
 
-\item{local_count_subdir}{Local count-data subfolder below \code{project_root_hint}.}
+\item{local_count_subdir}{Local count-data subfolder below
+\code{project_root_hint}.}
 
-\item{local_annotation_subdir}{Local annotation-data subfolder below \code{project_root_hint}.}
+\item{local_annotation_subdir}{Local annotation-data subfolder below
+\code{project_root_hint}.}
 
-\item{local_reference_subdir}{Local reference-files subfolder below \code{project_root_hint}.}
+\item{local_reference_subdir}{Local reference-files subfolder below
+\code{project_root_hint}.}
 
 \item{local_output_subdir}{Local output subfolder below \code{project_root_hint}.}
 
-\item{docker_reference_dir}{Docker reference-files directory used to detect Docker mode.}
+\item{docker_reference_dir}{Docker reference-files directory used to detect
+Docker mode.}
 
 \item{docker_count_dir}{Docker count-data directory.}
 
@@ -48,26 +53,32 @@ If missing or not found, the current working directory is used.}
 
 \item{docker_output_dir}{Docker output directory.}
 
-\item{create_docker_dirs}{Boolean. If TRUE and Docker mode is detected, create the
+\item{create_docker_dirs}{Boolean. If TRUE and Docker mode is detected,
+create the
 Docker directories when missing.}
 
-\item{fallback_count_data}{Fallback count-data directory string used outside Docker
+\item{fallback_count_data}{Fallback count-data directory string used outside
+Docker
 when no local folder was detected.}
 
-\item{fallback_annotation}{Fallback annotation directory string used outside Docker
+\item{fallback_annotation}{Fallback annotation directory string used outside
+Docker
 when no local folder was detected.}
 
-\item{fallback_reference_files}{Fallback reference-files directory string used outside
+\item{fallback_reference_files}{Fallback reference-files directory string
+used outside
 Docker when no local folder was detected.}
 
-\item{fallback_output}{Fallback output directory string used outside Docker when no
+\item{fallback_output}{Fallback output directory string used outside Docker
+when no
 local folder was detected.}
 
 \item{dir_count_data}{Optional explicit override for count-data directory.}
 
 \item{dir_annotation}{Optional explicit override for annotation directory.}
 
-\item{dir_reference_files}{Optional explicit override for reference-files directory.}
+\item{dir_reference_files}{Optional explicit override for reference-files
+directory.}
 
 \item{dir_output}{Optional explicit override for output directory.}
 }
@@ -83,10 +94,10 @@ dir.create(file.path(root, "reference_files"), recursive = TRUE, showWarnings = 
 dir.create(file.path(root, "output"), recursive = TRUE, showWarnings = FALSE)
 hc <- hc_init()
 hc <- hc_auto_set_paths(
-  hc,
-  project_root_hint = root,
-  local_count_subdir = NULL,
-  local_annotation_subdir = NULL
+    hc,
+    project_root_hint = root,
+    local_count_subdir = NULL,
+    local_annotation_subdir = NULL
 )
-as.data.frame(methods::slot(hc_config(hc), "paths"))
+as.data.frame(hc_paths(hc))
 }

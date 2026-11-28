@@ -4,32 +4,37 @@
 #' @param cluster A string, giving the colour of the cluster to be highlighted.
 #' @noRd
 
-.hc_colour_single_cluster_driver <- function(cluster) {
-  gtc <- .hc_gene_to_cluster_impl() %>% dplyr::filter(., !color == "white")
-  g <- hcobject[["integrated_output"]][["merged_net"]]
-  g <- igraph::delete_vertices(g, igraph::V(g)$name[!igraph::V(g)$name %in% gtc$gene])
+.hc_colour_single_cluster_driver <- function(cluster, hcobject) {
+    on.exit(base::rm(hcobject), add = TRUE)
+    gtc <- .hc_gene_to_cluster_impl(hcobject = hcobject) %>% dplyr::filter(
+        .,
+        !color == "white"
+    )
+    g <- hcobject[["integrated_output"]][["merged_net"]]
+    g <- igraph::delete_vertices(
+        g,
+        igraph::V(g)$name[!igraph::V(g)$name %in% gtc$gene]
+    )
 
-  base::rownames(gtc) <- gtc$gene
-  gtc <- gtc[igraph::V(g)$name, ]
+    base::rownames(gtc) <- gtc$gene
+    gtc <- gtc[igraph::V(g)$name, ]
 
-  igraph::V(g)$color <- base::lapply(gtc$color, function(x) {
-    if (x == cluster) {
-      x
-    } else {
-      "white"
-    }
-  }) %>% base::unlist()
-  igraph::V(g)$size <- base::lapply(gtc$color, function(x) {
-    if (x == cluster) {
-      5
-    } else {
-      3
-    }
-  }) %>% base::unlist()
-  l <- hcobject[["integrated_output"]][["cluster_calc"]][["layout"]]
-  l <- l[base::rownames(l) %in% igraph::V(g)$name, ]
-  l <- l[igraph::V(g)$name, ]
-  igraph::plot.igraph(g, vertex.label = NA, layout = l)
+    igraph::V(g)$color <- base::lapply(gtc$color, function(x) {
+        if (x == cluster) {
+            x
+        } else {
+            "white"
+        }
+    }) %>% base::unlist()
+    igraph::V(g)$size <- base::lapply(gtc$color, function(x) {
+        if (x == cluster) {
+            5
+        } else {
+            3
+        }
+    }) %>% base::unlist()
+    l <- hcobject[["integrated_output"]][["cluster_calc"]][["layout"]]
+    l <- l[base::rownames(l) %in% igraph::V(g)$name, ]
+    l <- l[igraph::V(g)$name, ]
+    igraph::plot.igraph(g, vertex.label = NA, layout = l)
 }
-
-

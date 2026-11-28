@@ -2,28 +2,84 @@
 % Please edit documentation in R/hc_api.R
 \name{hc_define_layers}
 \alias{hc_define_layers}
-\title{Define layers in an \code{HCoCenaExperiment}}
+\title{Define the layers of an \code{HCoCenaExperiment}}
 \usage{
-hc_define_layers(hc, data_sets = list())
+hc_define_layers(hc, data_sets = list(), assay = 1L, gene_symbol_col = NULL)
 }
 \arguments{
 \item{hc}{A \code{HCoCenaExperiment}.}
 
-\item{data_sets}{Named list of layers, each value a pair (count, annotation).}
+\item{data_sets}{The layers: a \code{MultiAssayExperiment}, or a named list of
+\code{SummarizedExperiment} objects, of \code{list(counts, annotation)} table pairs,
+or of \code{c(count_file, annotation_file)} file-name pairs (see Details).}
+
+\item{assay}{For \code{SummarizedExperiment} input: the assay to use, by number
+or name. Default \code{1}, the first assay.}
+
+\item{gene_symbol_col}{For object input: optional column of \code{rowData()}
+(or of the count table) holding the gene symbols to use as gene IDs.
+Rows with the same symbol are combined. If \code{NULL} (default), the rownames
+are used.}
 }
 \value{
 Updated \code{HCoCenaExperiment}.
 }
 \description{
-Define layers in an \code{HCoCenaExperiment}
+A layer is one expression dataset (cohort, tissue, platform, ...). Layers
+can be given as Bioconductor objects, as tables, or as files.
+}
+\details{
+\itemize{
+\item A \strong{\code{MultiAssayExperiment}}: every experiment becomes a layer, named
+after the experiment. The sample annotation is the \code{colData()} of the
+\code{MultiAssayExperiment} (mapped through its \code{sampleMap()}), combined with
+the experiment's own \code{colData()} if it has one.
+\item A \strong{named list of \code{SummarizedExperiment} objects}: one layer per
+element; the expression values are taken from \code{assay(x, assay)}, the
+sample annotation from \code{colData(x)}.
+\item A \strong{named list of table pairs}, each \code{list(counts, annotation)}: a
+gene x sample \code{matrix} or \code{data.frame} with genes as rownames, and a
+\code{data.frame} with one row per sample and the sample IDs as rownames.
+\item A \strong{named list of file-name pairs}, each \code{c(count_file, annotation_file)},
+relative to the directories set with \code{\link[=hc_set_paths]{hc_set_paths()}}. The files are read
+by \code{\link[=hc_read_data]{hc_read_data()}}.
+}
+
+Objects and tables are imported directly, so \code{\link[=hc_read_data]{hc_read_data()}} is not needed
+for them. Genes with zero variance are removed, and the samples of
+expression and annotation are matched by their IDs. The grouping variable
+used later (\code{variable_of_interest} in \code{\link[=hc_set_global_settings]{hc_set_global_settings()}}) is a
+column of the sample annotation.
+
+Expression values should be normalised and comparable between
+samples (for RNA-seq e.g. variance-stabilised or log-transformed counts).
 }
 \examples{
-hc <- hc_init()
+# SummarizedExperiment input
+extdir <- system.file("extdata", package = "hcocena")
+read_layer <- function(prefix) {
+    counts <- read.delim(file.path(extdir, paste0(prefix, "_counts.tsv")))
+    anno <- read.delim(file.path(extdir, paste0(prefix, "_anno.tsv")))
+    rownames(counts) <- counts$SYMBOL
+    rownames(anno) <- anno$SampleID
+    SummarizedExperiment::SummarizedExperiment(
+        assays = list(expr = as.matrix(counts[, anno$SampleID])),
+        colData = anno
+    )
+}
 hc <- hc_define_layers(
-  hc,
-  data_sets = list(
-    Layer1 = c("counts.tsv", "anno.tsv")
-  )
+    hc_init(),
+    data_sets = list(
+        Layer1 = read_layer("toy_layer1"),
+        Layer2 = read_layer("toy_layer2")
+    )
 )
-as.data.frame(methods::slot(hc_config(hc), "layer"))
+hc
+
+# File input, read later by hc_read_data()
+hc <- hc_define_layers(
+    hc_init(),
+    data_sets = list(Layer1 = c("counts.tsv", "anno.tsv"))
+)
+as.data.frame(hc_layer_settings(hc))
 }

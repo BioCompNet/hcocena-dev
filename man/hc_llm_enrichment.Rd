@@ -127,36 +127,47 @@ The results are stored exactly like API results.
 Results are stored in \code{hc_satellite(hc, slot_name)} (one entry per set) and
 \code{hc_satellite(hc, paste0(slot_name, "_summary"))} (a table).
 }
+\section{Data sent to external services}{
+
+With \code{provider = "claude"}, \code{"openai"} or \code{"gemini"}, the gene (or
+feature) lists of the sets, the \code{context} text and, depending on
+\code{evidence}, enrichment and upstream results are sent to that provider.
+\code{provider = "local"} sends them to the server at \code{base_url};
+\code{provider = "manual"} sends nothing. With \code{evidence = "rag"} the gene
+lists and the context are also sent to the DoRAG server (\code{rag_url} or
+\code{HCOCENA_RAG_URL}). Check that this is allowed for your data.
+}
+
 \examples{
 # Without an API key: build the requests, answer them in a web chat, import.
 req <- hc_llm_enrichment(
-  genes = list(IFN = c("STAT1", "IRF7", "CXCL10", "GBP1", "IFI44L")),
-  context = "Whole blood of patients with acute viral infection",
-  evidence_text = list(IFN = "Enriched: type I interferon signaling (q = 1e-6)"),
-  provider = "manual",
-  verbose = FALSE
+    genes = list(IFN = c("STAT1", "IRF7", "CXCL10", "GBP1", "IFI44L")),
+    context = "Whole blood of patients with acute viral infection",
+    evidence_text = list(IFN = "Enriched: type I interferon signaling (q = 1e-6)"),
+    provider = "manual",
+    verbose = FALSE
 )
-length(req$parts)  # genes only / with context / with evidence
+length(req$parts) # genes only / with context / with evidence
 cat(substr(req$parts[[1]], 1, 300))
 
 # The answers copied from the web chat (here written by hand):
 answer <- paste0(
-  '{"request_id": "', req$id, '", "results": [{"set": "IFN", ',
-  '"general_processes": "type I interferon signaling / antiviral response",',
-  ' "contextual_state": "interferon-high antiviral state",',
-  ' "key_regulators": "STAT1 / IRF7 / IRF9",',
-  ' "grounded_processes": "type I interferon response",',
-  ' "supporting_evidence": "type I interferon signaling"}]}'
+    '{"request_id": "', req$id, '", "results": [{"set": "IFN", ',
+    '"general_processes": "type I interferon signaling / antiviral response",',
+    ' "contextual_state": "interferon-high antiviral state",',
+    ' "key_regulators": "STAT1 / IRF7 / IRF9",',
+    ' "grounded_processes": "type I interferon response",',
+    ' "supporting_evidence": "type I interferon signaling"}]}'
 )
 hc_llm_import(req, text = answer, verbose = FALSE)
 
 \donttest{
 # Through an API (needs a key):
 if (nzchar(Sys.getenv("ANTHROPIC_API_KEY"))) {
-  hc_llm_enrichment(
-    genes = c("STAT1", "IRF7", "CXCL10", "GBP1", "IFI44L"),
-    provider = "claude"
-  )
+    hc_llm_enrichment(
+        genes = c("STAT1", "IRF7", "CXCL10", "GBP1", "IFI44L"),
+        provider = "claude"
+    )
 }
 }
 }

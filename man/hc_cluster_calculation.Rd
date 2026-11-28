@@ -17,15 +17,25 @@ hc_cluster_calculation(
 \arguments{
 \item{hc}{A \code{HCoCenaExperiment}.}
 
-\item{cluster_algo}{The clustering algorithm to be used. The choice is between "cluster_leiden" (default), "cluster_louvain", "cluster_label_prop", "cluster_fast_greedy",
-"cluster_infomap", "cluster_walktrap" and "auto" (in which case all are tested and the one with the highest modularity is chosen).}
+\item{cluster_algo}{The clustering algorithm to be used. The choice is
+between "cluster_leiden" (default), "cluster_louvain",
+"cluster_label_prop", "cluster_fast_greedy",
+"cluster_infomap", "cluster_walktrap" and "auto" (in which case all are
+tested and the one with the highest modularity is chosen).}
 
-\item{no_of_iterations}{Some of the algorithms are iterative (e.g. Leiden Algorithm). Set here, how many iterations should be performed.
-For information on which other algorithms are iterative, please refer to their documentation in the igraph or leidenbase package. Default is 2.}
+\item{no_of_iterations}{Some of the algorithms are iterative (e.g. Leiden
+Algorithm). Set here, how many iterations should be performed.
+For information on which other algorithms are iterative, please refer to
+their documentation in the igraph or leidenbase package. Default is 2.}
 
-\item{resolution}{The cluster resolution if the cluster algorithm is set to "cluster_leiden". Default is 0.1. Higher values result in more clusters and vice versa.}
+\item{resolution}{The cluster resolution if the cluster algorithm is set to
+"cluster_leiden". Default is 0.1. Higher values result in more clusters and
+vice versa.}
 
-\item{partition_type}{Name of the partition type. Select from 'CPMVertexPartition', 'ModularityVertexPartition', 'RBConfigurationVertexPartition' and 'RBERVertexPartition'. Default is 'RBConfigurationVertexPartition'.}
+\item{partition_type}{Name of the partition type. Select from
+'CPMVertexPartition', 'ModularityVertexPartition',
+'RBConfigurationVertexPartition' and 'RBERVertexPartition'. Default is
+'RBConfigurationVertexPartition'.}
 
 \item{max_cluster_count_per_gene}{The maximum number of different clusters a
 gene is allowed to be associated with during the different iterations
@@ -40,8 +50,10 @@ clustering backend returns a cluster table, that table is returned
 instead.
 }
 \description{
-The function offers several community detection algorithms to identify dense regions in the co-expression network.
-These dense regions represent collections of highly co-expressed genes likely to form a functional group.
+The function offers several community detection algorithms to identify dense
+regions in the co-expression network.
+These dense regions represent collections of highly co-expressed genes
+likely to form a functional group.
 }
 \examples{
 hc <- hc_example_data("clustered")

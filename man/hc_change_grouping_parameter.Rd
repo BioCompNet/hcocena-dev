@@ -16,7 +16,8 @@ hc_change_grouping_parameter(
 \arguments{
 \item{hc}{A \code{HCoCenaExperiment}.}
 
-\item{group_by}{Grouping column to use (must be present in all annotation tables).}
+\item{group_by}{Grouping column to use (must be present in all annotation
+tables).}
 
 \item{col_order}{Optional heatmap column order.}
 

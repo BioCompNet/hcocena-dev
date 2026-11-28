@@ -6,20 +6,23 @@
 \usage{
 hc_set_paths(
   hc,
-  dir_count_data,
-  dir_annotation,
-  dir_reference_files,
+  dir_count_data = FALSE,
+  dir_annotation = FALSE,
+  dir_reference_files = FALSE,
   dir_output
 )
 }
 \arguments{
 \item{hc}{A \code{HCoCenaExperiment}.}
 
-\item{dir_count_data}{Path to count data.}
+\item{dir_count_data}{Directory of the count files, or \code{FALSE} (default)
+when the layers are given as objects (see \code{\link[=hc_define_layers]{hc_define_layers()}}).}
 
-\item{dir_annotation}{Path to annotation data.}
+\item{dir_annotation}{Directory of the annotation files, or \code{FALSE}
+(default) when the layers are given as objects.}
 
-\item{dir_reference_files}{Path to reference files.}
+\item{dir_reference_files}{Directory of the reference files used by
+\code{\link[=hc_set_supp_files]{hc_set_supp_files()}}, or \code{FALSE} (default) if none are used.}
 
 \item{dir_output}{Output directory.}
 }
@@ -32,11 +35,11 @@ Set input/output paths in an \code{HCoCenaExperiment}
 \examples{
 hc <- hc_init()
 hc <- hc_set_paths(
-  hc,
-  dir_count_data = FALSE,
-  dir_annotation = FALSE,
-  dir_reference_files = tempdir(),
-  dir_output = tempdir()
+    hc,
+    dir_count_data = FALSE,
+    dir_annotation = FALSE,
+    dir_reference_files = tempdir(),
+    dir_output = tempdir()
 )
-as.data.frame(methods::slot(hc_config(hc), "paths"))
+as.data.frame(hc_paths(hc))
 }

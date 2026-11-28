@@ -67,9 +67,9 @@ heatmap cache instead of being recomputed from the subset.
 \examples{
 hc <- hc_example_data("clustered")
 hc <- hc_plot_cluster_heatmap_view(
-  hc,
-  modules = c("M2", "M3"),
-  file_name = FALSE
+    hc,
+    modules = c("M2", "M3"),
+    file_name = FALSE
 )
 
 }

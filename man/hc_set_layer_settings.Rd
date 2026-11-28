@@ -15,19 +15,37 @@ hc_set_layer_settings(
 \arguments{
 \item{hc}{A \code{HCoCenaExperiment}.}
 
-\item{top_var}{A vector with the length equal to the number of datasets/layers. Each entry of the vector is either "all" or an integer.
-Defines the number of most variable genes to be extracted per dataset. The order in the vector corresponds to the order in which the datasets have been declared in define_layers().}
+\item{top_var}{A vector with the length equal to the number of
+datasets/layers. Each entry of the vector is either "all" or an integer.
+Defines the number of most variable genes to be extracted per dataset.
+The order in the vector corresponds to the order in which the datasets
+have been declared in define_layers().}
 
-\item{min_corr}{A vector of floats with the length equal to the number of datasets/layers. To construct a meaningful co-expression network for each layer, correlation cut-offs must be determined for every dataset that mark the lower boundary for the correlation
-of two genes in order for their co-expression to be represented as an edge in the network. To facilitate choosing these cut-offs, a series of parameters will be calculated for a defined number of different cut-offs.
-The number of cut-offs for which these parameters are calculated is determined by 'range_cutoff_length'.
-The range from which these possible cut-offs are taken is on the lower end restricted by 'min_corr' and on the upper end by the maximum correlation calculated between any two genes in the dataset. Default is 0.7.}
+\item{min_corr}{A vector of floats with the length equal to the number of
+datasets/layers. To construct a meaningful co-expression network for each
+layer, correlation cut-offs must be determined for every dataset that mark
+the lower boundary for the correlation
+of two genes in order for their co-expression to be represented as an
+edge in the network. To facilitate choosing these cut-offs, a series of
+parameters will be calculated for a defined number of different cut-offs.
+The number of cut-offs for which these parameters are calculated is
+determined by 'range_cutoff_length'.
+The range from which these possible cut-offs are taken is on the lower
+end restricted by 'min_corr' and on the upper end by the maximum
+correlation calculated between any two genes in the dataset. Default is
+0.7.}
 
-\item{range_cutoff_length}{A vector of integers with the length equal to the number of datasets/layers. Details see "min_corr".}
+\item{range_cutoff_length}{A vector of integers with the length equal to the
+number of datasets/layers. Details see "min_corr".}
 
-\item{print_distribution_plots}{A vector of Booleans with the length equal to the number of datasets/layers. Whether or not to print the degree distribution plots for all tested cut-offs to pdf files.
-The number of plots per data set will therefore be equal to the 'range_cutoff_length' parameter you have set.
-Given the potential size, this should only be set to TRUE, if 'range_cutoff_length' is small or if one wishes to thoroughly analyse how the degree distribution changes in detail for differing cut-offs.
+\item{print_distribution_plots}{A vector of Booleans with the length equal to
+the number of datasets/layers. Whether or not to print the degree
+distribution plots for all tested cut-offs to pdf files.
+The number of plots per data set will therefore be equal to the
+'range_cutoff_length' parameter you have set.
+Given the potential size, this should only be set to TRUE, if
+'range_cutoff_length' is small or if one wishes to thoroughly analyse how
+the degree distribution changes in detail for differing cut-offs.
 Default is FALSE.}
 }
 \value{
@@ -38,41 +56,41 @@ Receives all settings that are dataset specific and not globally valid.
 }
 \examples{
 extdir <- paste0(
-  normalizePath(system.file("extdata", package = "hcocena"), winslash = "/"),
-  "/"
+    normalizePath(system.file("extdata", package = "hcocena"), winslash = "/"),
+    "/"
 )
 outdir <- file.path(tempdir(), "hcocena-layer-settings")
 dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
 hc <- hc_init()
 hc <- hc_set_paths(
-  hc,
-  dir_count_data = extdir,
-  dir_annotation = extdir,
-  dir_reference_files = extdir,
-  dir_output = outdir
+    hc,
+    dir_count_data = extdir,
+    dir_annotation = extdir,
+    dir_reference_files = extdir,
+    dir_output = outdir
 )
 hc <- hc_define_layers(
-  hc,
-  data_sets = list(
-    Layer1 = c("toy_layer1_counts.tsv", "toy_layer1_anno.tsv"),
-    Layer2 = c("toy_layer2_counts.tsv", "toy_layer2_anno.tsv")
-  )
+    hc,
+    data_sets = list(
+        Layer1 = c("toy_layer1_counts.tsv", "toy_layer1_anno.tsv"),
+        Layer2 = c("toy_layer2_counts.tsv", "toy_layer2_anno.tsv")
+    )
 )
 hc <- hc_read_data(
-  hc,
-  sep_counts = "\t",
-  sep_anno = "\t",
-  gene_symbol_col = "SYMBOL",
-  sample_col = "SampleID",
-  count_has_rn = FALSE,
-  anno_has_rn = FALSE
+    hc,
+    sep_counts = "\t",
+    sep_anno = "\t",
+    gene_symbol_col = "SYMBOL",
+    sample_col = "SampleID",
+    count_has_rn = FALSE,
+    anno_has_rn = FALSE
 )
 hc <- hc_set_layer_settings(
-  hc,
-  top_var = c(2, 2),
-  min_corr = 0.1,
-  range_cutoff_length = c(2, 2),
-  print_distribution_plots = FALSE
+    hc,
+    top_var = c(2, 2),
+    min_corr = 0.1,
+    range_cutoff_length = c(2, 2),
+    print_distribution_plots = FALSE
 )
-as.data.frame(methods::slot(hc_config(hc), "layer"))
+as.data.frame(hc_layer_settings(hc))
 }

@@ -43,10 +43,10 @@ local OpenAI-compatible server (vLLM).
 # environment (or a reachable server for "vllm").
 \donttest{
 if (nzchar(Sys.getenv("GEMINI_API_KEY"))) {
-  hc_list_llm_models("gemini")
+    hc_list_llm_models("gemini")
 }
 if (nzchar(Sys.getenv("OPENAI_API_KEY"))) {
-  hc_list_llm_models("openai")
+    hc_list_llm_models("openai")
 }
 }
 }

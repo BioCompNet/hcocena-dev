@@ -20,17 +20,24 @@ hc_read_data(
 \arguments{
 \item{hc}{A \code{HCoCenaExperiment}.}
 
-\item{sep_counts}{The separator of the count files. Default is tab separated files. Ignore when loading data from objects instead of files.}
+\item{sep_counts}{The separator of the count files. Default is tab separated
+files. Ignore when loading data from objects instead of files.}
 
-\item{sep_anno}{The separator of the annotation files. Default is tab separated files. Ignore when loading data from objects instead of files.}
+\item{sep_anno}{The separator of the annotation files. Default is tab
+separated files. Ignore when loading data from objects instead of files.}
 
-\item{gene_symbol_col}{A String. Name of the column that contains the gene symbols. Ignore when loading data from objects instead of files.}
+\item{gene_symbol_col}{A String. Name of the column that contains the gene
+symbols. Ignore when loading data from objects instead of files.}
 
-\item{sample_col}{A String. Name of the column that contains the sample IDs. Ignore when loading data from objects instead of files.}
+\item{sample_col}{A String. Name of the column that contains the sample IDs.
+Ignore when loading data from objects instead of files.}
 
-\item{count_has_rn}{A Boolean. Whether or not the count file has rownames. Default is TRUE. Ignore when loading data from objects instead of files.}
+\item{count_has_rn}{A Boolean. Whether or not the count file has rownames.
+Default is TRUE. Ignore when loading data from objects instead of files.}
 
-\item{anno_has_rn}{A Boolean. Whether or not the annotation file has rownames. Default is TRUE. Ignore when loading data from objects instead of files.}
+\item{anno_has_rn}{A Boolean. Whether or not the annotation file has
+rownames. Default is TRUE. Ignore when loading data from objects instead of
+files.}
 
 \item{auto_setup_output}{Boolean. If \code{TRUE}, run \code{hc_check_dirs()} and
 initialize the save folder before reading data (if \code{dir_output} is set).}
@@ -46,8 +53,10 @@ directly into \code{dir_output}. If \code{NULL}, keep an already configured
 Updated \code{HCoCenaExperiment}.
 }
 \description{
-The function loads the count and annotation data for each layer and saves it in the hCoCena-Object's "data" slot.
-Genes with a variance of 0 will be automatically be excluded from the analysis.
+The function loads the count and annotation data for each layer and saves it
+in the hCoCena-Object's "data" slot.
+Genes with a variance of 0 will be automatically be excluded from the
+analysis.
 }
 \details{
 Count inputs are normalized to numeric expression matrices during
@@ -59,34 +68,34 @@ slightly from older releases on the same raw input.
 }
 \examples{
 extdir <- paste0(
-  normalizePath(system.file("extdata", package = "hcocena"), winslash = "/"),
-  "/"
+    normalizePath(system.file("extdata", package = "hcocena"), winslash = "/"),
+    "/"
 )
 outdir <- file.path(tempdir(), "hcocena-read-data")
 dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
 hc <- hc_init()
 hc <- hc_set_paths(
-  hc,
-  dir_count_data = extdir,
-  dir_annotation = extdir,
-  dir_reference_files = extdir,
-  dir_output = outdir
+    hc,
+    dir_count_data = extdir,
+    dir_annotation = extdir,
+    dir_reference_files = extdir,
+    dir_output = outdir
 )
 hc <- hc_define_layers(
-  hc,
-  data_sets = list(
-    Layer1 = c("toy_layer1_counts.tsv", "toy_layer1_anno.tsv"),
-    Layer2 = c("toy_layer2_counts.tsv", "toy_layer2_anno.tsv")
-  )
+    hc,
+    data_sets = list(
+        Layer1 = c("toy_layer1_counts.tsv", "toy_layer1_anno.tsv"),
+        Layer2 = c("toy_layer2_counts.tsv", "toy_layer2_anno.tsv")
+    )
 )
 hc <- hc_read_data(
-  hc,
-  sep_counts = "\t",
-  sep_anno = "\t",
-  gene_symbol_col = "SYMBOL",
-  sample_col = "SampleID",
-  count_has_rn = FALSE,
-  anno_has_rn = FALSE
+    hc,
+    sep_counts = "\t",
+    sep_anno = "\t",
+    gene_symbol_col = "SYMBOL",
+    sample_col = "SampleID",
+    count_has_rn = FALSE,
+    anno_has_rn = FALSE
 )
 names(MultiAssayExperiment::experiments(hc_mae(hc)))
 }

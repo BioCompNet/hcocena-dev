@@ -12,11 +12,12 @@ vignette: >
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4)
-# BiocStyle trims figure margins with ImageMagick; several plots here are drawn
-# by functions that manage their own graphics devices, which can leave the hook
-# a figure it cannot compute a bounding box for.
-knitr::opts_chunk$set(crop = NULL)
+# crop = NULL: BiocStyle trims figure margins with ImageMagick; several plots
+# here are drawn by functions that manage their own graphics devices, which can
+# leave the hook a figure it cannot compute a bounding box for.
+knitr::opts_chunk$set(
+    collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4, crop = NULL
+)
 ```
 
 # What hcocena does
@@ -31,14 +32,57 @@ drive it, which functions it is enriched for, which genes sit at its centre.
 What makes it *h*CoCena ("horizontal CoCena") is that several datasets can be
 analysed **as one network**. Different tissues, platforms or cohorts each
 contribute their own correlation network; those are merged, and the modules
-are found on the merged graph. A module is therefore a programme that exists
-across layers, and its behaviour can be compared between them.
+are found on the merged graph. A module is therefore a programme found in the
+joint network of all layers, and its behaviour can be compared between them.
 
 This vignette runs the whole analysis end to end on a small simulated dataset,
 so every number and figure below is produced when the vignette is built. The
 steps that need an external service -- ChEA3, Enrichr, DoRothEA, Cytoscape, an
 LLM endpoint -- cannot run here; see [Beyond this vignette](#beyond) for the
 full templates that cover them.
+
+# How hcocena relates to other packages
+
+Co-expression modules are a well-established idea, and several packages find
+them in a single dataset. `r CRANpkg("WGCNA")` builds weighted correlation
+networks with a soft threshold and finds modules by hierarchical clustering of
+the topological overlap; `r Biocpkg("CEMiTool")`, `r Biocpkg("BioNERO")` and
+`r Biocpkg("GWENA")` wrap similar network construction into automated
+pipelines with enrichment, network plots and, in BioNERO and GWENA, the
+comparison of modules between datasets or conditions. Packages such as
+`r Biocpkg("MOFA2")` and `r Biocpkg("mixOmics")` mainly integrate several data
+types measured on the same samples ("vertical" integration) with latent-factor
+or projection models; mixOmics' MINT and MOFA2's multi-group mode also combine
+independent studies, but find factors or components rather than co-expression
+modules.
+
+`hcocena` addresses a different situation: several transcriptomic datasets
+that do **not** share samples, and often not platform or tissue either -- for
+example an RNA-seq cohort and a microarray cohort of the same disease. Its
+approach to this "horizontal" integration differs from the methods above in
+four ways:
+
+- **One network per layer, one cutoff per layer.** Each dataset gets its own
+  gene-gene correlation network, with a hard correlation cutoff chosen for
+  that dataset from the scale-free fit and the network size, so a noisy
+  layer does not dictate the threshold of a clean one.
+- **Union or intersection of the layer networks.** The layer networks are
+  merged into one graph. With the union, a co-expression link seen in any
+  layer enters the network, so genes measured on only some platforms can still
+  join modules; the intersection keeps only links present in all layers.
+  WGCNA's consensus modules, by contrast, combine the per-dataset similarities
+  of genes measured in all sets and keep modules supported by every set.
+- **Group fold changes (GFCs).** Module behaviour is summarised per sample
+  group relative to the gene's own mean in that layer, which makes modules
+  comparable between layers whose absolute expression scales differ.
+- **Consensus community detection** (repeated Leiden or Louvain runs) on the
+  integrated graph instead of a dendrogram cut, followed by downstream
+  analyses (enrichment, upstream regulators, hub genes, module statistics,
+  longitudinal endotypes) that all work on the same object.
+
+The method was published in 2022 and has been available on GitHub since; this
+package makes it available as a Bioconductor package built on
+`MultiAssayExperiment` and `SummarizedExperiment`.
 
 # Installation
 
@@ -47,7 +91,7 @@ full templates that cover them.
 
 ```{r install, eval = FALSE}
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
-  install.packages("BiocManager")
+    install.packages("BiocManager")
 }
 BiocManager::install("hcocena")
 ```
@@ -75,13 +119,27 @@ conditions, with a batch label and an age covariate -- enough structure for
 the statistics later on. `inst/scripts/make-fixtures.R` in the installed
 package contains the generating code.
 
-```{r peek-data}
-extdir <- normalizePath(system.file("extdata", package = "hcocena"), winslash = "/")
-counts_preview <- read.delim(file.path(extdir, "toy_layer1_counts.tsv"), nrows = 3)
-counts_preview[, 1:5]
+The package ships the data as text files. Here they are turned into one
+`SummarizedExperiment` per layer, the form in which expression data usually
+arrive in a Bioconductor analysis: the expression matrix as the assay, the
+sample annotation as `colData`.
 
-anno_preview <- read.delim(file.path(extdir, "toy_layer1_anno.tsv"))
-head(anno_preview, 3)
+```{r make-se}
+extdir <- system.file("extdata", package = "hcocena")
+make_layer <- function(prefix) {
+    counts <- read.delim(file.path(extdir, paste0(prefix, "_counts.tsv")))
+    anno <- read.delim(file.path(extdir, paste0(prefix, "_anno.tsv")))
+    rownames(counts) <- counts$SYMBOL
+    rownames(anno) <- anno$SampleID
+    SummarizedExperiment(
+        assays = list(expr = as.matrix(counts[, anno$SampleID])),
+        colData = anno
+    )
+}
+layer1 <- make_layer("toy_layer1")
+layer2 <- make_layer("toy_layer2")
+layer1
+head(colData(layer1), 3)
 ```
 
 # Setting up the analysis
@@ -96,37 +154,40 @@ outdir <- file.path(tempdir(), "hcocena-vignette-output")
 dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
 
 hc <- hc_init()
-hc <- hc_set_paths(
-  hc,
-  dir_count_data = paste0(extdir, "/"),
-  dir_annotation = paste0(extdir, "/"),
-  dir_reference_files = paste0(extdir, "/"),
-  dir_output = outdir
-)
+hc <- hc_set_paths(hc, dir_output = outdir)
 hc <- hc_init_save_folder(hc, name = "")
 ```
 
-`hc_define_layers()` names the layers and says which files belong to them. The
-names are used in file names and plot labels from here on.
+`hc_define_layers()` takes the layers as a named list of
+`SummarizedExperiment` objects (or a `MultiAssayExperiment`, one layer per
+experiment). The names are used in file names and plot labels from here on.
+Genes with zero variance are removed on import.
 
 ```{r layers}
-hc <- hc_define_layers(
-  hc,
-  data_sets = list(
-    Layer1 = c("toy_layer1_counts.tsv", "toy_layer1_anno.tsv"),
-    Layer2 = c("toy_layer2_counts.tsv", "toy_layer2_anno.tsv")
-  )
-)
+hc <- hc_define_layers(hc, data_sets = list(Layer1 = layer1, Layer2 = layer2))
+hc
+```
 
-hc <- hc_read_data(
-  hc,
-  sep_counts = "\t",
-  sep_anno = "\t",
-  gene_symbol_col = "SYMBOL",
-  sample_col = "SampleID",
-  count_has_rn = FALSE,
-  anno_has_rn = FALSE,
-  auto_setup_output = FALSE
+The layers can also be read from text files: give each layer as a pair of
+file names, set the directories with `hc_set_paths()` and read them with
+`hc_read_data()`. The result is the same object.
+
+```{r layers-files, eval = FALSE}
+hc_files <- hc_set_paths(
+    hc_init(),
+    dir_count_data = extdir, dir_annotation = extdir, dir_output = outdir
+)
+hc_files <- hc_define_layers(
+    hc_files,
+    data_sets = list(
+        Layer1 = c("toy_layer1_counts.tsv", "toy_layer1_anno.tsv"),
+        Layer2 = c("toy_layer2_counts.tsv", "toy_layer2_anno.tsv")
+    )
+)
+hc_files <- hc_read_data(
+    hc_files,
+    gene_symbol_col = "SYMBOL", sample_col = "SampleID",
+    count_has_rn = FALSE, anno_has_rn = FALSE
 )
 ```
 
@@ -138,15 +199,15 @@ level. `range_GFC` caps the group-fold-change scale introduced below.
 
 ```{r global-settings}
 hc <- hc_set_global_settings(
-  hc,
-  organism = "human",
-  control_keyword = "control",
-  variable_of_interest = "group",
-  min_nodes_number_for_network = 1,
-  min_nodes_number_for_cluster = 1,
-  range_GFC = 2,
-  layout_algorithm = "layout_with_stress",
-  data_in_log = FALSE
+    hc,
+    organism = "human",
+    control_keyword = "control",
+    variable_of_interest = "group",
+    min_nodes_number_for_network = 1,
+    min_nodes_number_for_cluster = 1,
+    range_GFC = 2,
+    layout_algorithm = "layout_with_stress",
+    data_in_log = FALSE
 )
 ```
 
@@ -163,11 +224,11 @@ that the next step scans.
 
 ```{r layer-settings}
 hc <- hc_set_layer_settings(
-  hc,
-  top_var = c(40, 40),
-  min_corr = c(0.5, 0.5),
-  range_cutoff_length = c(50, 50),
-  print_distribution_plots = c(FALSE, FALSE)
+    hc,
+    top_var = c(40, 40),
+    min_corr = c(0.5, 0.5),
+    range_cutoff_length = c(50, 50),
+    print_distribution_plots = c(FALSE, FALSE)
 )
 ```
 
@@ -257,10 +318,10 @@ this package is more stable than a single Leiden run.
 
 ```{r cluster, results = "hide", message = FALSE}
 hc <- hc_cluster_calculation(
-  hc,
-  cluster_algo = "cluster_leiden",
-  no_of_iterations = 5,
-  resolution = 1
+    hc,
+    cluster_algo = "cluster_leiden",
+    no_of_iterations = 5,
+    resolution = 1
 )
 ```
 
@@ -303,21 +364,29 @@ cutoff introduce, and is the stricter question.
 ```{r enrichment, results = "hide", message = FALSE}
 gmt <- file.path(tempdir(), "celltype_markers.gmt")
 writeLines(c(
-  paste(c("T cells", "-", "CD3D", "CD3E", "CD3G", "CD2", "CD28",
-          "LCK", "ZAP70", "IL7R", "CD7", "TRAC"), collapse = "\t"),
-  paste(c("B cells", "-", "CD19", "MS4A1", "CD79A", "CD79B", "BLNK",
-          "PAX5", "CR2", "FCRL1", "TNFRSF13B", "VPREB3"), collapse = "\t"),
-  paste(c("Monocytes", "-", "CD14", "LYZ", "FCN1", "VCAN", "S100A8",
-          "S100A9", "CSF1R", "ITGAM", "CD68", "FCGR3A"), collapse = "\t"),
-  paste(c("NK cells", "-", "NKG7", "GNLY", "KLRD1", "KLRF1", "PRF1",
-          "GZMB", "NCR1", "KLRC1", "FGFBP2", "SPON2"), collapse = "\t")
+    paste(c(
+        "T cells", "-", "CD3D", "CD3E", "CD3G", "CD2", "CD28",
+        "LCK", "ZAP70", "IL7R", "CD7", "TRAC"
+    ), collapse = "\t"),
+    paste(c(
+        "B cells", "-", "CD19", "MS4A1", "CD79A", "CD79B", "BLNK",
+        "PAX5", "CR2", "FCRL1", "TNFRSF13B", "VPREB3"
+    ), collapse = "\t"),
+    paste(c(
+        "Monocytes", "-", "CD14", "LYZ", "FCN1", "VCAN", "S100A8",
+        "S100A9", "CSF1R", "ITGAM", "CD68", "FCGR3A"
+    ), collapse = "\t"),
+    paste(c(
+        "NK cells", "-", "NKG7", "GNLY", "KLRD1", "KLRF1", "PRF1",
+        "GZMB", "NCR1", "KLRC1", "FGFBP2", "SPON2"
+    ), collapse = "\t")
 ), gmt)
 
 hc <- hc_functional_enrichment(
-  hc,
-  gene_sets = character(0),
-  custom_gmt_files = c(CellTypes = gmt),
-  universe = "network"
+    hc,
+    gene_sets = character(0),
+    custom_gmt_files = c(CellTypes = gmt),
+    universe = "network"
 )
 ```
 
@@ -347,11 +416,11 @@ because the model formula itself carries no layer term.
 
 ```{r module-significance, results = "hide", message = FALSE}
 hc <- hc_module_condition_significance(
-  hc,
-  condition_col = "group",
-  run_limma = FALSE,
-  standardize_modules = TRUE,
-  export_excel = FALSE
+    hc,
+    condition_col = "group",
+    run_limma = FALSE,
+    standardize_modules = TRUE,
+    export_excel = FALSE
 )
 ```
 
@@ -396,8 +465,10 @@ hc <- hc_find_hubs(hc, top = 5)
 ```
 
 ```{r hubs-result}
-vapply(hc_satellite(hc, "hub_out"), function(x) paste(x[[1]], collapse = ", "),
-       character(1))
+vapply(
+    hc_satellite(hc, "hub_out"), function(x) paste(x[[1]], collapse = ", "),
+    character(1)
+)
 ```
 
 The hubs of each module are exactly the markers of the corresponding cell
@@ -427,7 +498,7 @@ Settings stay attached, so an analysis can be reconstructed from the object
 alone:
 
 ```{r config}
-as.data.frame(methods::slot(hc_config(hc), "global"))[, c("organism", "voi", "range_GFC")]
+as.data.frame(hc_global_settings(hc))[, c("organism", "voi", "range_GFC")]
 ```
 
 Downstream results are collected in the satellite slot, which `hc_satellite()`
@@ -468,13 +539,37 @@ the top:
 
 ```{r copy-template, eval = FALSE}
 file.copy(
-  system.file("scripts", "workflows", "hcocena_main.Rmd", package = "hcocena"),
-  "hcocena_main.Rmd"
+    system.file("scripts", "workflows", "hcocena_main.Rmd", package = "hcocena"),
+    "hcocena_main.Rmd"
 )
 ```
 
 They are templates rather than reproducible documents: they point at your own
 count and annotation files and contact the services listed above.
+
+## Which data leave your computer
+
+Most of `hcocena` runs locally. The following functions send data to a
+third-party service; with sensitive data, check that this is allowed before
+using them:
+
+- `hc_tf_overrep_module()` and `hc_tf_overrep_network()` send the gene lists
+  of the modules (or of the network) to the ChEA3 web service.
+- `hc_celltype_annotation()` and `hc_celltype_activity_decoupler()` download
+  gene-set libraries from Enrichr; only the library names are sent, the
+  module genes are tested locally. `hc_upstream_inference()` likewise only
+  downloads the CollecTRI (OmniPath) and PROGENy networks.
+- `hc_llm_enrichment()` sends the gene lists of the modules, the `context`
+  text you supply and, depending on `evidence`, the enrichment and upstream
+  results to the chosen LLM provider (Claude, OpenAI or Gemini) -- or to your
+  own server with `provider = "local"`. With `provider = "manual"` nothing is
+  sent; you paste the request into a chat yourself. With `evidence = "rag"`
+  the gene lists and context are also sent to the DoRAG server given in
+  `rag_url` (or the environment variable `HCOCENA_RAG_URL`).
+  `hc_list_llm_models()` sends only your API key to the provider to list the
+  available models.
+- `hc_export_to_cytoscape()` sends the network to a Cytoscape instance, which
+  normally runs on your own machine.
 
 # Citing hcocena
 

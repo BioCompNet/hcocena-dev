@@ -95,15 +95,15 @@ step 2 and step 3 quick wrappers on the resulting output slot family.
 \examples{
 hc <- hc_example_data("clustered")
 res <- hc_longitudinal_workflow_direct(
-  hc,
-  donor_col = "donor",
-  time_col = "timepoint",
-  time_levels = c("T1", "T2"),
-  k = 2,
-  nstart = 1,
-  cap_runs = 1,
-  impute = FALSE,
-  seed = 1
+    hc,
+    donor_col = "donor",
+    time_col = "timepoint",
+    time_levels = c("T1", "T2"),
+    k = 2,
+    nstart = 1,
+    cap_runs = 1,
+    impute = FALSE,
+    seed = 1
 )
 hc <- res$hc
 }

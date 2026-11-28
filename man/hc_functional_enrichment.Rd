@@ -43,7 +43,9 @@ hc_functional_enrichment(
 \arguments{
 \item{hc}{A \code{HCoCenaExperiment}.}
 
-\item{gene_sets}{A vector. The names of databases enrichment should be performed for. Choose one or multiple of "Go", "Kegg", "Hallmark", and/or "Reactome".
+\item{gene_sets}{A vector. The names of databases enrichment should be
+performed for. Choose one or multiple of "Go", "Kegg", "Hallmark", and/or
+"Reactome".
 Available databases depend on supplement files previously set
 Default is "Hallmark".}
 
@@ -52,11 +54,15 @@ enrichment. Accepts a character vector or named list of file paths.
 Unnamed entries are auto-labeled (\code{CustomEnrichment1}, ...). Paths can be
 absolute/relative or file names inside \code{dir_reference_files}.}
 
-\item{top}{Integer. The number of most strongly enriched terms to return per cluster. Default is 5.}
+\item{top}{Integer. The number of most strongly enriched terms to return per
+cluster. Default is 5.}
 
-\item{clusters}{Either "all" (default) or a vector of clusters as strings. Defines for which clusters to perform the enrichment.}
+\item{clusters}{Either "all" (default) or a vector of clusters as strings.
+Defines for which clusters to perform the enrichment.}
 
-\item{padj}{Method to use for multiple testing correction. Can be one of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none".  Default is "BH" (Benjamini-Hochberg).
+\item{padj}{Method to use for multiple testing correction. Can be one of
+"holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none".
+Default is "BH" (Benjamini-Hochberg).
 The reported \code{qvalue} column holds the p-values adjusted with this method,
 and \code{qval} is applied to it. (Up to and including 0.99.7 the \code{qvalue} column
 carried \code{clusterProfiler}'s Storey q-value, which is computed independently
@@ -65,7 +71,8 @@ significant. Result tables from earlier versions can therefore differ.)}
 
 \item{qval}{Upper threshold for the adjusted p-value. Default is 0.05.}
 
-\item{universe}{Background gene set for the hypergeometric test. \code{"all_genes"}
+\item{universe}{Background gene set for the hypergeometric test.
+\code{"all_genes"}
 (default) uses every gene measured in any layer, asking whether a module is
 enriched relative to the transcriptome. \code{"network"} uses only the genes that
 entered the integrated network -- the genes that could have landed in a
@@ -83,15 +90,19 @@ separately.}
 \item{heatmap_side}{Position of the hCoCena heatmap in the combined output.
 Choose one of "left" (default) or "right".}
 
-\item{heatmap_cluster_rows}{A Boolean whether or not to cluster rows in the hCoCena heatmap.}
+\item{heatmap_cluster_rows}{A Boolean whether or not to cluster rows in the
+hCoCena heatmap.}
 
-\item{cluster_columns}{A Boolean whether or not to cluster columns in the hCoCena heatmap.}
+\item{cluster_columns}{A Boolean whether or not to cluster columns in the
+hCoCena heatmap.}
 
 \item{heatmap_cluster_columns}{Legacy alias for \code{cluster_columns}.}
 
-\item{heatmap_show_row_dend}{A Boolean whether to show the row dendrogram when \code{heatmap_cluster_rows = TRUE}.}
+\item{heatmap_show_row_dend}{A Boolean whether to show the row dendrogram
+when \code{heatmap_cluster_rows = TRUE}.}
 
-\item{heatmap_show_column_dend}{A Boolean whether to show the column dendrogram when \code{cluster_columns = TRUE}.}
+\item{heatmap_show_column_dend}{A Boolean whether to show the column
+dendrogram when \code{cluster_columns = TRUE}.}
 
 \item{col_order}{Optional character vector overriding the hCoCena
 heatmap column order for this enrichment plot only. If \code{NULL} (default),
@@ -99,50 +110,66 @@ the column order from the main module heatmap is reused when available.}
 
 \item{heatmap_col_order}{Legacy alias for \code{col_order}.}
 
-\item{heatmap_order}{Optional character vector specifying module order in the hCoCena heatmap.
-Entries can be module colors (e.g. "turquoise") or module labels from the main heatmap
+\item{heatmap_order}{Optional character vector specifying module order in the
+hCoCena heatmap.
+Entries can be module colors (e.g. "turquoise") or module labels from the
+main heatmap
 (e.g. "M1", "M2", ...). Modules not listed are appended afterwards.}
 
-\item{heatmap_module_label_mode}{Controls labels inside module color boxes of the hCoCena heatmap.
+\item{heatmap_module_label_mode}{Controls labels inside module color boxes of
+the hCoCena heatmap.
 One of "same" or "none". "same" reuses the prefix from
 \code{hc_plot_cluster_heatmap()}
-and reindexes modules consecutively (M1, M2, ...) after final module ordering.}
+and reindexes modules consecutively (M1, M2, ...) after final module
+ordering.}
 
-\item{heatmap_show_gene_counts}{A Boolean whether or not to show gene counts per module
+\item{heatmap_show_gene_counts}{A Boolean whether or not to show gene counts
+per module
 in the right annotation of the hCoCena heatmap. Default is FALSE.}
 
 \item{heatmap_column_label_fontsize}{Optional numeric font size for hCoCena
-heatmap column labels in enrichment plots. If NULL (default), uses automatic sizing.}
+heatmap column labels in enrichment plots. If NULL (default), uses automatic
+sizing.}
 
-\item{heatmap_module_label_fontsize}{Optional numeric font size for module labels
-inside module color boxes (\code{M1}, \code{M2}, ...). If NULL (default), uses automatic sizing.}
+\item{heatmap_module_label_fontsize}{Optional numeric font size for module
+labels
+inside module color boxes (\code{M1}, \code{M2}, ...). If NULL (default), uses
+automatic sizing.}
 
-\item{legend_fontsize}{Optional numeric base font size for enrichment-related legends
-(GFC legend and enrichment significance legend). If NULL (default), uses automatic sizing.}
+\item{legend_fontsize}{Optional numeric base font size for enrichment-related
+legends
+(GFC legend and enrichment significance legend). If NULL (default), uses
+automatic sizing.}
 
-\item{enrichment_label_fontsize}{Optional numeric font size for enrichment term labels.
+\item{enrichment_label_fontsize}{Optional numeric font size for enrichment
+term labels.
 If NULL (default), uses automatic sizing.}
 
 \item{enrichment_db_header_fontsize}{Optional numeric font size for database
 headers in combined all-DB enrichment plots (e.g. "Go", "Kegg", "Hallmark").
 If NULL (default), uses automatic sizing.}
 
-\item{enrichment_label_wrap}{Logical. If TRUE, wraps enrichment term labels using
+\item{enrichment_label_wrap}{Logical. If TRUE, wraps enrichment term labels
+using
 \code{enrichment_label_wrap_width}. Default is FALSE.}
 
 \item{enrichment_label_wrap_width}{Integer wrap width used when
 \code{enrichment_label_wrap = TRUE}. Default is 30.}
 
-\item{gfc_scale_limits}{Optional numeric vector controlling the module-heatmap
+\item{gfc_scale_limits}{Optional numeric vector controlling the
+module-heatmap
 color scale limits used in enrichment plots. Provide one positive number
 (\code{x} -> \code{c(-x, x)}) or two numbers (\code{c(min, max)}). If NULL, uses stored
 limits from the latest main module heatmap when available, otherwise
 falls back to \code{c(-range_GFC, range_GFC)}.}
 
-\item{store_panel_objects}{One of \code{"auto"} (default), \code{"always"}, or \code{"never"}.
-Controls whether heavy heatmap/panel objects are stored inside \code{hc} for later
+\item{store_panel_objects}{One of \code{"auto"} (default), \code{"always"}, or
+\code{"never"}.
+Controls whether heavy heatmap/panel objects are stored inside \code{hc} for
+later
 redraw with \code{hc_plot_enrichment_panels()}. \code{"auto"} stores them only for a
-single selected database; multi-database runs keep only tables to save memory.}
+single selected database; multi-database runs keep only tables to save
+memory.}
 
 \item{pdf_width}{Optional numeric width (inches) for enrichment PDFs.
 If NULL (default), width is auto-estimated from content.}
@@ -177,21 +204,29 @@ so existing scripts and exports keep working.
 hc <- hc_example_data("clustered")
 gmt <- tempfile(fileext = ".gmt")
 writeLines(
-  c(
-    paste(c("T cells", "-", "CD3D", "CD3E", "CD3G", "CD2", "CD28",
-            "LCK", "ZAP70", "IL7R", "CD7", "TRAC"), collapse = "\t"),
-    paste(c("B cells", "-", "CD19", "MS4A1", "CD79A", "CD79B", "BLNK",
-            "PAX5", "CR2", "FCRL1", "TNFRSF13B", "VPREB3"), collapse = "\t"),
-    paste(c("Monocytes", "-", "CD14", "LYZ", "FCN1", "VCAN", "S100A8",
-            "S100A9", "CSF1R", "ITGAM", "CD68", "FCGR3A"), collapse = "\t"),
-    paste(c("NK cells", "-", "NKG7", "GNLY", "KLRD1", "KLRF1", "PRF1",
-            "GZMB", "NCR1", "KLRC1", "FGFBP2", "SPON2"), collapse = "\t")
-  ),
-  gmt
+    c(
+        paste(c(
+            "T cells", "-", "CD3D", "CD3E", "CD3G", "CD2", "CD28",
+            "LCK", "ZAP70", "IL7R", "CD7", "TRAC"
+        ), collapse = "\t"),
+        paste(c(
+            "B cells", "-", "CD19", "MS4A1", "CD79A", "CD79B", "BLNK",
+            "PAX5", "CR2", "FCRL1", "TNFRSF13B", "VPREB3"
+        ), collapse = "\t"),
+        paste(c(
+            "Monocytes", "-", "CD14", "LYZ", "FCN1", "VCAN", "S100A8",
+            "S100A9", "CSF1R", "ITGAM", "CD68", "FCGR3A"
+        ), collapse = "\t"),
+        paste(c(
+            "NK cells", "-", "NKG7", "GNLY", "KLRD1", "KLRF1", "PRF1",
+            "GZMB", "NCR1", "KLRC1", "FGFBP2", "SPON2"
+        ), collapse = "\t")
+    ),
+    gmt
 )
 hc <- hc_functional_enrichment(
-  hc,
-  gene_sets = character(0),
-  custom_gmt_files = c(CellTypes = gmt)
+    hc,
+    gene_sets = character(0),
+    custom_gmt_files = c(CellTypes = gmt)
 )
 }

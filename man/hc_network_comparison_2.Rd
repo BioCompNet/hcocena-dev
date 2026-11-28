@@ -28,9 +28,9 @@ which edges are shared and which are unique to either network.
 hc <- hc_example_data("clustered")
 g <- hc_graph(hc)
 hc <- hc_network_comparison_2(
-  hc,
-  net1 = g,
-  net2 = g,
-  gene_vec = igraph::V(g)$name[1:3]
+    hc,
+    net1 = g,
+    net2 = g,
+    gene_vec = igraph::V(g)$name[1:3]
 )
 }

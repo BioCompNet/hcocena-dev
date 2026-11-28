@@ -39,7 +39,8 @@ hc_celltype_activity_decoupler(
 \item{custom_gmt_files}{Optional custom GMT file(s) to include as additional
 marker resources. Accepts a character vector or named list of file paths.}
 
-\item{clusters}{Either \code{"all"} (default) or a character vector of module IDs/colors.}
+\item{clusters}{Either \code{"all"} (default) or a character vector of module
+IDs/colors.}
 
 \item{mode}{Either \code{"coarse"} (default) or \code{"fine"}.}
 
@@ -51,7 +52,8 @@ marker resources. Accepts a character vector or named list of file paths.}
 
 \item{activity_input}{One of \code{"gfc"} (default), \code{"fc"}, \code{"expression"}.}
 
-\item{fc_comparisons}{Vector like \code{c("A_vs_B", "C_vs_B")} when \code{activity_input = "fc"}.}
+\item{fc_comparisons}{Vector like \code{c("A_vs_B", "C_vs_B")} when
+\code{activity_input = "fc"}.}
 
 \item{method}{decoupleR method suffix (e.g. \code{"ulm"}).}
 
@@ -63,7 +65,8 @@ marker resources. Accepts a character vector or named list of file paths.}
 
 \item{slot_suffix}{Optional slot suffix; default \code{"decoupler"}.}
 
-\item{clear_previous_slots}{If TRUE, clears old \verb{enriched_per_cluster*} slots first.}
+\item{clear_previous_slots}{If TRUE, clears old \verb{enriched_per_cluster*} slots
+first.}
 
 \item{coarse_map}{Optional named regex map used in coarse mode.}
 
@@ -89,17 +92,25 @@ Updated \code{HCoCenaExperiment}.
 \description{
 Module cell-type activity from Enrichr markers via decoupleR (S4 API)
 }
+\section{Data sent to external services}{
+
+Only the names of the requested Enrichr libraries are sent
+(maayanlab.cloud); the libraries are downloaded and the activities are
+computed locally.
+}
+
 \examples{
 if (requireNamespace("decoupleR", quietly = TRUE)) {
-  hc <- hc_example_data("clustered")
-  gmt <- system.file("extdata", "toy_celltype_markers.gmt",
-                     package = "hcocena")
-  hc <- hc_celltype_activity_decoupler(
-    hc,
-    databases = character(0),
-    custom_gmt_files = c(CellTypes = gmt),
-    export_excel = FALSE
-  )
-  names(hc_satellite(hc, "celltype_activity_decoupler"))
+    hc <- hc_example_data("clustered")
+    gmt <- system.file("extdata", "toy_celltype_markers.gmt",
+        package = "hcocena"
+    )
+    hc <- hc_celltype_activity_decoupler(
+        hc,
+        databases = character(0),
+        custom_gmt_files = c(CellTypes = gmt),
+        export_excel = FALSE
+    )
+    names(hc_satellite(hc, "celltype_activity_decoupler"))
 }
 }
