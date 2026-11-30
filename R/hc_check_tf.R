@@ -75,7 +75,7 @@
     # create star plot with TF at the center:
     g <- igraph::graph_from_data_frame(d = edges, vertices = nodes$name)
     igraph::V(g)$color <- base::as.character(nodes$color)
-    l <- igraph::layout.star(g, center = igraph::V(g)[TF])
+    l <- igraph::layout_as_star(g, center = igraph::V(g)[TF])
     # plot to PDF:
     .hc_export_single_page_plot(
         file = .hc_output_file(

@@ -63,22 +63,22 @@ approach to this "horizontal" integration differs from the methods above in
 four ways:
 
 - **One network per layer, one cutoff per layer.** Each dataset gets its own
-  gene-gene correlation network, with a hard correlation cutoff chosen for
-  that dataset from the scale-free fit and the network size, so a noisy
-  layer does not dictate the threshold of a clean one.
+    gene-gene correlation network, with a hard correlation cutoff chosen for
+    that dataset from the scale-free fit and the network size, so a noisy
+    layer does not dictate the threshold of a clean one.
 - **Union or intersection of the layer networks.** The layer networks are
-  merged into one graph. With the union, a co-expression link seen in any
-  layer enters the network, so genes measured on only some platforms can still
-  join modules; the intersection keeps only links present in all layers.
-  WGCNA's consensus modules, by contrast, combine the per-dataset similarities
-  of genes measured in all sets and keep modules supported by every set.
+    merged into one graph. With the union, a co-expression link seen in any
+    layer enters the network, so genes measured on only some platforms can still
+    join modules; the intersection keeps only links present in all layers.
+    WGCNA's consensus modules, by contrast, combine the per-dataset similarities
+    of genes measured in all sets and keep modules supported by every set.
 - **Group fold changes (GFCs).** Module behaviour is summarised per sample
-  group relative to the gene's own mean in that layer, which makes modules
-  comparable between layers whose absolute expression scales differ.
+    group relative to the gene's own mean in that layer, which makes modules
+    comparable between layers whose absolute expression scales differ.
 - **Consensus community detection** (repeated Leiden or Louvain runs) on the
-  integrated graph instead of a dendrogram cut, followed by downstream
-  analyses (enrichment, upstream regulators, hub genes, module statistics,
-  longitudinal endotypes) that all work on the same object.
+    integrated graph instead of a dendrogram cut, followed by downstream
+    analyses (enrichment, upstream regulators, hub genes, module statistics,
+    longitudinal endotypes) that all work on the same object.
 
 The method was published in 2022 and has been available on GitHub since; this
 package makes it available as a Bioconductor package built on
@@ -252,11 +252,13 @@ fragments and you lose most of your genes.
 `hcocena` picks the cutoff by two criteria at once:
 
 - **Scale-free topology (R²).** Biological networks tend to have few
-  highly connected hubs and many sparsely connected genes, a degree
-  distribution that follows a power law. R² measures how well the network at a
-  given cutoff fits that expectation. Higher is more biologically plausible.
+    highly connected hubs and many sparsely connected genes, a degree
+    distribution that follows a power law. R² measures how well the network
+    at a given cutoff fits that expectation. Higher is more biologically
+    plausible.
 - **How much network is left.** The number of remaining nodes and the mean
-  degree. A cutoff with a beautiful R² over eleven surviving genes is useless.
+    degree. A cutoff with a beautiful R² over eleven surviving genes is
+    useless.
 
 ```{r cutoff, results = "hide", message = FALSE}
 hc <- hc_set_cutoff(hc, auto = TRUE)
@@ -290,12 +292,12 @@ Each layer now has its own filtered network. `hc_build_integrated_network()`
 merges them into one graph.
 
 - `mode = "u"` (union) keeps an edge present in *any* layer -- the inclusive
-  choice, and the usual one.
+    choice, and the usual one.
 - `mode = "i"` (intersection) keeps only edges present in *every* layer, which
-  is stricter and needs the layers to measure largely the same genes.
+    is stricter and needs the layers to measure largely the same genes.
 - `multi_edges` says what to do when an edge exists in several layers with
-  different weights: `"min"` is conservative, `"mean"` and `"max"` are the
-  alternatives.
+    different weights: `"min"` is conservative, `"mean"` and `"max"` are the
+    alternatives.
 
 ```{r integrate, results = "hide", message = FALSE}
 hc <- hc_build_integrated_network(hc, mode = "u", multi_edges = "min")
@@ -514,23 +516,26 @@ Several parts of `hcocena` need services that cannot be reached while a
 vignette is being built, and are therefore not shown above:
 
 - transcription-factor enrichment through **ChEA3**
-  (`hc_tf_overrep_module()`, `hc_check_tf()`),
+    (`hc_tf_overrep_module()`, `hc_check_tf()`),
 - cell-type annotation from **Enrichr** libraries
-  (`hc_celltype_annotation()`, `hc_celltype_activity_decoupler()`),
+    (`hc_celltype_annotation()`, `hc_celltype_activity_decoupler()`),
 - upstream regulator and pathway inference via **CollecTRI/DoRothEA/PROGENy**
-  (`hc_upstream_inference()`),
+    (`hc_upstream_inference()`),
 - network layout round-trips with **Cytoscape**
-  (`hc_export_to_cytoscape()`),
+    (`hc_export_to_cytoscape()`),
 - LLM-based module interpretation (`hc_llm_enrichment()`) through the API of
-  Claude, OpenAI, Gemini or a local vLLM server -- or, without an API key, by
-  pasting the request into any provider's web chat and reading the answer back
-  with `hc_llm_import()`.
+    Claude, OpenAI, Gemini or a local vLLM server -- or, without an API key, by
+    pasting the request into any provider's web chat and reading the answer back
+    with `hc_llm_import()`.
 
 The complete walkthroughs are installed with the package as R Markdown
 templates:
 
 ```{r templates}
-dir(system.file("scripts", "workflows", package = "hcocena"), pattern = "[.]Rmd$")
+dir(
+    system.file("scripts", "workflows", package = "hcocena"),
+    pattern = "[.]Rmd$"
+)
 ```
 
 `hcocena_main.Rmd` is the full analysis; `hcocena_satellite.Rmd` collects the
@@ -539,7 +544,10 @@ the top:
 
 ```{r copy-template, eval = FALSE}
 file.copy(
-    system.file("scripts", "workflows", "hcocena_main.Rmd", package = "hcocena"),
+    system.file(
+        "scripts", "workflows", "hcocena_main.Rmd",
+        package = "hcocena"
+    ),
     "hcocena_main.Rmd"
 )
 ```
@@ -554,32 +562,32 @@ third-party service; with sensitive data, check that this is allowed before
 using them:
 
 - `hc_tf_overrep_module()` and `hc_tf_overrep_network()` send the gene lists
-  of the modules (or of the network) to the ChEA3 web service.
+    of the modules (or of the network) to the ChEA3 web service.
 - `hc_celltype_annotation()` and `hc_celltype_activity_decoupler()` download
-  gene-set libraries from Enrichr; only the library names are sent, the
-  module genes are tested locally. `hc_upstream_inference()` likewise only
-  downloads the CollecTRI (OmniPath) and PROGENy networks.
+    gene-set libraries from Enrichr; only the library names are sent, the
+    module genes are tested locally. `hc_upstream_inference()` likewise only
+    downloads the CollecTRI (OmniPath) and PROGENy networks.
 - `hc_llm_enrichment()` sends the gene lists of the modules, the `context`
-  text you supply and, depending on `evidence`, the enrichment and upstream
-  results to the chosen LLM provider (Claude, OpenAI or Gemini) -- or to your
-  own server with `provider = "local"`. With `provider = "manual"` nothing is
-  sent; you paste the request into a chat yourself. With `evidence = "rag"`
-  the gene lists and context are also sent to the DoRAG server given in
-  `rag_url` (or the environment variable `HCOCENA_RAG_URL`).
-  `hc_list_llm_models()` sends only your API key to the provider to list the
-  available models.
+    text you supply and, depending on `evidence`, the enrichment and upstream
+    results to the chosen LLM provider (Claude, OpenAI or Gemini) -- or to your
+    own server with `provider = "local"`. With `provider = "manual"` nothing is
+    sent; you paste the request into a chat yourself. With `evidence = "rag"`
+    the gene lists and context are also sent to the DoRAG server given in
+    `rag_url` (or the environment variable `HCOCENA_RAG_URL`).
+    `hc_list_llm_models()` sends only your API key to the provider to list the
+    available models.
 - `hc_export_to_cytoscape()` sends the network to a Cytoscape instance, which
-  normally runs on your own machine.
+    normally runs on your own machine.
 
 # Citing hcocena
 
 The method -- per-layer co-expression networks, group fold changes,
 cutoff selection by scale-free topology, and integration of the layer
 networks -- is described in Oestreich et al. (2022), *Bioinformatics*
-38(20):4727-4734, [doi:10.1093/bioinformatics/btac589](https://doi.org/10.1093/bioinformatics/btac589).
+38(20):4727-4734, doi: <https://doi.org/10.1093/bioinformatics/btac589>.
 A step-by-step protocol for a full analysis is given in Holsten et al.
 (2024), *STAR Protocols* 5(1):102922,
-[doi:10.1016/j.xpro.2024.102922](https://doi.org/10.1016/j.xpro.2024.102922).
+doi: <https://doi.org/10.1016/j.xpro.2024.102922>.
 Both papers describe the earlier function names without the `hc_` prefix;
 each of those functions has an `hc_` counterpart here (for example
 `functional_enrichment()` is now `hc_functional_enrichment()`).

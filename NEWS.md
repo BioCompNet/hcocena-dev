@@ -1,3 +1,19 @@
+# hcocena 0.99.14
+
+First update after acceptance into Bioconductor.
+
+- `hc_plot_enrichment_upstream_network()` now tells apart a missing analysis
+  from an empty one: if `hc_upstream_inference()` ran but no regulator passed
+  its thresholds, the error says so and names the settings to relax, instead
+  of asking to run the upstream inference first. The same applies to the
+  enrichment results.
+- More long functions were split into helpers (the longitudinal enrichment
+  wave plots, the combined enrichment panels and the module heatmap); results
+  and plots are unchanged.
+- Vignette and code style: lines over 80 characters and indents that are not
+  a multiple of four spaces were fixed; the README describes the
+  installation from Bioconductor.
+
 # hcocena 0.99.13
 
 Changes from the first Bioconductor review round.

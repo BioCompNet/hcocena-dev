@@ -320,7 +320,7 @@ run_all_cluster_algos <- function(hcobject) {
                 } else {
                     cfg <- base::getExportedValue("igraph", a)(network)
                     partition_df <- base::data.frame(
-                        gene = igraph::get.vertex.attribute(network)$name,
+                        gene = igraph::vertex_attr(network)$name,
                         cluster = cfg$membership
                     )
                 }

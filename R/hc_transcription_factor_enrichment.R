@@ -1,3 +1,60 @@
+#' Send one gene set to the ChEA3 web service
+#'
+#' Retries transient server errors (HTTP 502-504, timeouts) and turns any
+#' other failure into a clear error instead of a JSON parse error.
+#' @param genes Character vector of gene symbols.
+#' @param attempts Number of tries.
+#' @param timeout_sec Timeout of one request in seconds.
+#' @param wait_sec Pause before the next try, multiplied by the try number.
+#' @return The parsed ChEA3 response (a list of data frames).
+#' @noRd
+.hc_chea3_query <- function(genes, attempts = 3L, timeout_sec = 120,
+                            wait_sec = 5) {
+    # The amp.pharm.mssm.edu host was retired; ChEA3 lives at maayanlab.cloud.
+    url <- "https://maayanlab.cloud/chea3/api/enrich/"
+    payload <- list(query_name = "myQuery", gene_set = genes)
+    problem <- "no response"
+    for (i in base::seq_len(attempts)) {
+        response <- tryCatch(
+            httr::POST(
+                url = url, body = payload, encode = "json",
+                httr::timeout(timeout_sec)
+            ),
+            error = function(e) e
+        )
+        if (base::inherits(response, "error")) {
+            problem <- base::conditionMessage(response)
+        } else {
+            status <- httr::status_code(response)
+            json <- httr::content(response, as = "text", encoding = "UTF-8")
+            if (status < 300) {
+                results <- tryCatch(
+                    jsonlite::fromJSON(json),
+                    error = function(e) NULL
+                )
+                if (base::is.list(results)) {
+                    return(results)
+                }
+                problem <- "the answer was not valid JSON"
+            } else {
+                problem <- base::paste("HTTP status", status)
+                if (!status %in% c(502L, 503L, 504L)) {
+                    break
+                }
+            }
+        }
+        if (i < attempts) {
+            base::Sys.sleep(wait_sec * i)
+        }
+    }
+    stop(
+        "The ChEA3 web service (", url, ") did not return results (",
+        problem, "). It may be temporarily unavailable; please try again ",
+        "later.",
+        call. = FALSE
+    )
+}
+
 #' Transcription Factor Over-representation Analysis
 #'
 #' Runs a ChEA3 transcription factor (TF) enrichment analysis for every selected
@@ -136,16 +193,8 @@
             base::strsplit(., split = ",") %>%
             base::unlist(.)
 
-        url <- "https://maayanlab.cloud/chea3/api/enrich/"
-        encode <- "json"
-        payload <- list(query_name = "myQuery", gene_set = genes)
-
-        # POST to ChEA3 server
-        response <- httr::POST(url = url, body = payload, encode = encode)
-        json <- httr::content(response, as = "text")
-
         # results as list of R dataframes
-        results <- jsonlite::fromJSON(json)
+        results <- .hc_chea3_query(genes)
         results <- results$`Integrated--meanRank`
         gtc_not_white <- gtc[!gtc$cluster == "white", ]
         results <- dplyr::filter(results, TF %in% gtc_not_white$gene)
@@ -406,19 +455,8 @@
     base::colnames(gtc) <- base::c("gene", "cluster")
     genes <- gtc$gene
 
-    # The amp.pharm.mssm.edu host was retired; ChEA3 lives at maayanlab.cloud
-    # (the same endpoint .hc_TF_overrep_module_driver() already uses).
-    url <- "https://maayanlab.cloud/chea3/api/enrich/"
-    encode <- "json"
-    payload <- list(query_name = "myQuery", gene_set = genes)
-
-    # POST to ChEA3 server
-    response <- httr::POST(url = url, body = payload, encode = encode)
-    httr::stop_for_status(response, task = "query the ChEA3 API")
-    json <- httr::content(response, as = "text")
-
     # results as list of R dataframes
-    results <- jsonlite::fromJSON(json)
+    results <- .hc_chea3_query(genes)
     results <- results$`Integrated--meanRank`
     gtc_not_white <- gtc[!gtc$cluster == "white", ]
     results <- dplyr::filter(results, TF %in% gtc_not_white$gene)

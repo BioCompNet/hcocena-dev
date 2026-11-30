@@ -459,7 +459,7 @@ combined_centrality <- function(network) {
     if (base::is.null(l) ||
         !base::is.matrix(l) ||
         base::nrow(l) != igraph::vcount(g)) {
-        l <- igraph::layout.lgl(g)
+        l <- igraph::layout_with_lgl(g)
     }
     l
 }
@@ -782,7 +782,7 @@ network_with_labels <- function(
     )
     new_indeces <- base::match(
         new_genes_df$label,
-        igraph::get.vertex.attribute(network)$name
+        igraph::vertex_attr(network)$name
     )
     new_genes_df$coords_x <- l[new_indeces, 1]
     new_genes_df$coords_y <- l[new_indeces, 2]
@@ -855,14 +855,14 @@ network_with_labels <- function(
     ), ]
     new_genes_df <- base::rbind(new_genes_df_l, new_genes_df_r)
 
-    network2 <- igraph::add.vertices(network,
+    network2 <- igraph::add_vertices(network,
         nv = base::length(new_genes_df$name),
         attr = list(name = new_genes_df$name)
     )
-    new_labels <- base::lapply(igraph::get.vertex.attribute(
+    new_labels <- base::lapply(igraph::vertex_attr(
         network2
     )$name, function(x) {
-        if (x %in% igraph::get.vertex.attribute(network)$name) {
+        if (x %in% igraph::vertex_attr(network)$name) {
             NA
         } else {
             tmp_label <- dplyr::filter(new_genes_df, name == x) %>%
@@ -897,9 +897,9 @@ network_with_labels <- function(
 
     new_edges <- base::as.vector(base::t(new_edges))
 
-    network2 <- igraph::add.edges(network2, new_edges)
+    network2 <- igraph::add_edges(network2, new_edges)
 
-    new_edge_color <- base::apply(igraph::get.edgelist(
+    new_edge_color <- base::apply(igraph::as_edgelist(
         network2
     ), 1, function(x) {
         if (x[2] %in% base::as.character(new_genes_df$name)) {
@@ -911,7 +911,7 @@ network_with_labels <- function(
 
     # edge aesthetics: thin straight leader lines to the labels, co-expression
     # edges scaled by weight and gently curved to reduce overplotting.
-    el <- igraph::get.edgelist(network2)
+    el <- igraph::as_edgelist(network2)
     is_leader_edge <- el[, 2] %in% base::as.character(new_genes_df$name)
     edge_weights <- .hc_graph_edge_weights(network2, default = NA_real_)
     net_w <- edge_weights[!is_leader_edge]
@@ -936,7 +936,7 @@ network_with_labels <- function(
     }) %>% base::unlist()
 
     new_label_color <- base::lapply(
-        igraph::get.vertex.attribute(network2)$name,
+        igraph::vertex_attr(network2)$name,
         function(x) {
             if (x %in% new_genes_df$name) {
                 tmp_gene_n <- dplyr::filter(new_genes_df, name == x) %>%
@@ -949,7 +949,7 @@ network_with_labels <- function(
                 if (tmp_gene_n %in% tfs) {
                     "black"
                 } else {
-                    igraph::get.vertex.attribute(
+                    igraph::vertex_attr(
                         network2,
                         name = "color",
                         index = tmp_gene_n

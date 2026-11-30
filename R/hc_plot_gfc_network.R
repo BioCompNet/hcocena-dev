@@ -69,10 +69,10 @@
     colors <- colors[base::match(igraph::V(network)$name, colors$name), ]
 
     if (base::any((gene_to_cluster[gene_to_cluster$color == "white", ] %>% dplyr::pull(., "name")) %in%
-        igraph::get.vertex.attribute(network)$name)) {
+        igraph::vertex_attr(network)$name)) {
         remove_v <- gene_to_cluster[gene_to_cluster$color == "white", ] %>% dplyr::pull(., "name")
         remove_v <- remove_v[remove_v %in% igraph::V(network)$name]
-        network <- igraph::delete.vertices(network, remove_v)
+        network <- igraph::delete_vertices(network, remove_v)
     }
 
     colors <- colors[!colors$name %in% (gene_to_cluster[gene_to_cluster$color == "white", ] %>% dplyr::pull(., "name")), ]

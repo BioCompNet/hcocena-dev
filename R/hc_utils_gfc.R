@@ -141,7 +141,7 @@ heatmap_network_genes <- function(
         gene_to_comp,
         !component %in% comps_to_keep
     ) %>% dplyr::pull(., "gene")
-    filt_cutoff_graph <- igraph::delete.vertices(
+    filt_cutoff_graph <- igraph::delete_vertices(
         filt_cutoff_graph,
         nodes_to_remove
     )
@@ -706,7 +706,7 @@ merge_GFCs <- function(
         col_names_new_GFC <- base::c(col_names_new_GFC, new_col)
     }
     new_GFC <- NULL
-    for (y in igraph::get.vertex.attribute(
+    for (y in igraph::vertex_attr(
         hcobject[["integrated_output"]][["merged_net"]]
     )$name) {
         line <- NULL
@@ -742,7 +742,7 @@ merge_GFCs <- function(
     new_GFC <- base::as.data.frame(new_GFC)
 
     base::colnames(new_GFC) <- base::c(col_names_new_GFC)
-    new_GFC$Gene <- igraph::get.vertex.attribute(
+    new_GFC$Gene <- igraph::vertex_attr(
         hcobject[["integrated_output"]][["merged_net"]]
     )$name
     rownames(new_GFC) <- new_GFC$Gene

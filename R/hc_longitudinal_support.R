@@ -320,7 +320,7 @@
         graph_k = graph_k
     )
 
-    igraph_obj <- igraph::graph.adjacency(
+    igraph_obj <- igraph::graph_from_adjacency_matrix(
         graph,
         mode = "undirected",
         weighted = TRUE,

@@ -81,6 +81,11 @@ jobs:
         run: |
           Rscript -e 'BiocManager::install(c("remotes", "rcmdcheck", "BiocCheck"), ask = FALSE, update = FALSE)'
           Rscript -e 'remotes::install_deps(".", dependencies = TRUE, repos = BiocManager::repositories(), upgrade = "never")'
+          # A required Bioconductor package can be missing from the devel
+          # repository while its own devel check fails (November 2026:
+          # ComplexHeatmap). The build machines build it anyway, so install
+          # such packages from git.bioconductor.org instead of failing here.
+          Rscript -e 'imp <- remotes::dev_package_deps(".", dependencies = c("Depends", "Imports"), repos = BiocManager::repositories())$package; miss <- imp[!vapply(imp, requireNamespace, logical(1), quietly = TRUE)]; for (p in miss) remotes::install_git(paste0("https://git.bioconductor.org/packages/", p), ref = "devel", upgrade = "never", repos = BiocManager::repositories()); still <- imp[!vapply(imp, requireNamespace, logical(1), quietly = TRUE)]; if (length(still)) stop("Missing dependencies: ", paste(still, collapse = ", "))'
         shell: bash
 
       - name: Session info

@@ -88,3 +88,40 @@ test_that("the page keeps square heatmap cells and marks regulator effects", {
     )
     expect_s3_class(focus$plot, "ggplot")
 })
+
+test_that("missing and empty upstream results give different messages", {
+    skip_if_not_installed("decoupleR")
+    skip_if_not_installed("dorothea")
+    grDevices::pdf(NULL)
+    on.exit(grDevices::dev.off(), add = TRUE)
+    gmt <- system.file("extdata", "toy_celltype_markers.gmt",
+        package = "hcocena"
+    )
+    hc <- hc_example_data("clustered")
+    hc <- suppressMessages(hc_plot_cluster_heatmap(hc, file_name = FALSE))
+    hc <- suppressWarnings(suppressMessages(hc_functional_enrichment(hc,
+        gene_sets = character(0), custom_gmt_files = c(CellTypes = gmt),
+        universe = "network"
+    )))
+    expect_error(
+        hc_plot_enrichment_upstream_network(hc,
+            show_plot = FALSE, save_pdf = FALSE
+        ),
+        "Run `hc_upstream_inference()` first",
+        fixed = TRUE
+    )
+    # The 40 toy genes leave no regulator above the default thresholds.
+    expect_warning(
+        hc <- suppressMessages(hc_upstream_inference(hc,
+            resources = "TF", tf_resource = "dorothea", plot = FALSE,
+            save_pdf = FALSE, min_overlap = 1
+        )),
+        "No significant upstream hits"
+    )
+    expect_error(
+        hc_plot_enrichment_upstream_network(hc,
+            show_plot = FALSE, save_pdf = FALSE
+        ),
+        "found no regulators"
+    )
+})

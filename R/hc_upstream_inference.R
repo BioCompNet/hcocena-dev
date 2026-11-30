@@ -647,7 +647,7 @@
                 "`hc_build_integrated_network()` first."
             )
         }
-        net_genes <- igraph::get.vertex.attribute(merged_net, "name")
+        net_genes <- igraph::vertex_attr(merged_net, "name")
         net_genes <- base::unique(base::as.character(net_genes))
         net_genes <- net_genes[!base::is.na(net_genes) & net_genes != ""]
         if (base::length(net_genes) == 0) {
@@ -3229,7 +3229,7 @@
         cluster_info,
         cluster_order,
         module_label_map,
-                                       module_heatmap_mat) {
+        module_heatmap_mat) {
         if (!base::is.null(module_heatmap_mat) &&
             base::nrow(module_heatmap_mat) > 0 &&
             base::ncol(module_heatmap_mat) > 0) {

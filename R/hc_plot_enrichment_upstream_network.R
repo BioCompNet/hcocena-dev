@@ -421,9 +421,17 @@
         )
     }
     if (base::is.null(enrich_df) || base::nrow(enrich_df) == 0) {
+        if (base::length(enrich_store) == 0) {
+            stop(
+                "No enrichment results found. Run ",
+                "`hc_functional_enrichment()` first."
+            )
+        }
         stop(
-            "Missing enrichment results. Run ",
-            "`.hc_functional_enrichment_driver()` first."
+            "`hc_functional_enrichment()` found no enriched terms ",
+            "(enrichment_mode = \"", enrichment_mode, "\"), so there is ",
+            "nothing to connect. Try other gene sets or a larger `qval` ",
+            "in `hc_functional_enrichment()`."
         )
     }
 
@@ -443,9 +451,18 @@
         )
     }
     if (base::is.null(upstream_df) || base::nrow(upstream_df) == 0) {
+        if (base::length(upstream_store) == 0) {
+            stop(
+                "No upstream results found. Run ",
+                "`hc_upstream_inference()` first."
+            )
+        }
         stop(
-            "Missing upstream results. Run ",
-            "`.hc_upstream_inference_driver()` first."
+            "`hc_upstream_inference()` found no regulators that pass its ",
+            "thresholds (upstream_mode = \"", upstream_mode, "\"). ",
+            "Rerun it with less strict settings (for example a larger ",
+            "`qval`, a smaller `minsize` or `min_overlap`), or use more ",
+            "genes per module."
         )
     }
     upstream_settings <- upstream_store[["settings"]]
@@ -558,7 +575,7 @@
     on.exit(base::rm(hcobject), add = TRUE)
     build_fc_module_heatmap_from_settings <- function(fc_comparisons,
         cluster_order,
-                                                      cluster_info) {
+        cluster_info) {
         if (base::is.null(fc_comparisons) ||
             base::length(fc_comparisons) == 0) {
             stop(
@@ -572,7 +589,7 @@
         if (base::is.null(merged_net)) {
             stop("Missing integrated network for FC heatmap reconstruction.")
         }
-        net_genes <- igraph::get.vertex.attribute(merged_net, "name")
+        net_genes <- igraph::vertex_attr(merged_net, "name")
         net_genes <- base::unique(base::as.character(net_genes))
         net_genes <- net_genes[!base::is.na(net_genes) & net_genes != ""]
         if (base::length(net_genes) == 0) {
@@ -1357,7 +1374,7 @@
         override_col_order = base::character(0),
         value_name = "GFC",
         gfc_scale_limits = c(-2, 2),
-                                      gfc_scale_ticks = NULL) {
+        gfc_scale_ticks = NULL) {
         if (base::is.null(gfc_scale_ticks) ||
             !base::is.list(gfc_scale_ticks) ||
             !all(c("breaks", "labels") %in% base::names(gfc_scale_ticks))) {

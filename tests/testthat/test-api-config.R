@@ -429,3 +429,28 @@ test_that("hc_col_anno_categorical can remove stored annotations", {
     hc_all <- hc_col_anno_categorical(hc_one, variables = character(0))
     expect_false("column_annos_categorical" %in% names(hc_all@satellite))
 })
+
+test_that("a ChEA3 outage gives a clear error instead of a JSON error", {
+    fake_response <- function(status, body) {
+        structure(
+            list(
+                status_code = status, content = charToRaw(body),
+                headers = list(`content-type` = "text/html")
+            ),
+            class = "response"
+        )
+    }
+    calls <- 0L
+    testthat::local_mocked_bindings(
+        POST = function(...) {
+            calls <<- calls + 1L
+            fake_response(504L, "<html>Gateway Timeout</html>")
+        },
+        .package = "httr"
+    )
+    expect_error(
+        hcocena:::.hc_chea3_query(c("STAT1", "IRF7"), wait_sec = 0),
+        "ChEA3 web service.*HTTP status 504"
+    )
+    expect_identical(calls, 3L)
+})

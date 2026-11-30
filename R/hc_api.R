@@ -2423,7 +2423,7 @@ hc_run_expression_analysis_2 <- function(
         edge.attr.comb = list(weight = multi_edges, "ignore")
     )
     new_edgelist <- base::cbind(
-        igraph::get.edgelist(merged_net),
+        igraph::as_edgelist(merged_net),
         base::round(igraph::E(merged_net)$weight, 7)
     ) %>%
         base::as.data.frame()

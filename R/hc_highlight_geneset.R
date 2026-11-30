@@ -44,7 +44,7 @@
 
     igraph::V(g)$color <- gtc$color
     if ("white" %in% base::unique(gtc$color)) {
-        g <- igraph::delete.vertices(
+        g <- igraph::delete_vertices(
             g,
             gtc[gtc$color == "white", ] %>% dplyr::pull(., "name")
         )
@@ -78,7 +78,7 @@
             "Computing network layout using Fruchterman-Reingold algorithm..."
         )
 
-        l <- .hc_with_seed(123L, igraph::layout.fruchterman.reingold(g))
+        l <- .hc_with_seed(123L, igraph::layout_with_fr(g))
         base::rownames(l) <- igraph::V(g)$name
         hcobject <- .hc_set_hcobject_slot(
             hcobject,
@@ -103,7 +103,7 @@
 
     new_indeces <- base::match(
         new_genes_df$label,
-        igraph::get.vertex.attribute(g)$name
+        igraph::vertex_attr(g)$name
     )
 
     new_genes_df$coords_x <- l[new_indeces, 1]
@@ -178,7 +178,7 @@
     ), ]
     new_genes_df <- base::rbind(new_genes_df_l, new_genes_df_r)
 
-    network2 <- igraph::add.vertices(
+    network2 <- igraph::add_vertices(
         g,
         nv = base::length(new_genes_df$name),
         attr = list(name = new_genes_df$name)
@@ -195,12 +195,12 @@
     }) %>% base::unlist()
 
     new_label_color <- base::lapply(
-        igraph::get.vertex.attribute(network2)$name,
+        igraph::vertex_attr(network2)$name,
         function(x) {
             if (x %in% new_genes_df$name) {
                 tmp_gene_n <- dplyr::filter(new_genes_df, name == x) %>%
                     dplyr::pull(., label)
-                igraph::get.vertex.attribute(
+                igraph::vertex_attr(
                     network2,
                     name = "color",
                     index = tmp_gene_n
@@ -224,19 +224,19 @@
         }
     }) %>% base::unlist()
 
-    network3 <- igraph::delete.vertices(
+    network3 <- igraph::delete_vertices(
         network2,
         igraph::V(network2)$name[!(igraph::V(network2)$name %in% gene_set)]
     )
-    network3 <- igraph::add.vertices(
+    network3 <- igraph::add_vertices(
         network3,
         nv = base::length(new_genes_df$name),
         attr = list(name = new_genes_df$name)
     )
-    new_labels <- base::lapply(igraph::get.vertex.attribute(
+    new_labels <- base::lapply(igraph::vertex_attr(
         network3
     )$name, function(x) {
-        if (x %in% igraph::get.vertex.attribute(g)$name) {
+        if (x %in% igraph::vertex_attr(g)$name) {
             NA
         } else {
             tmp_label <- dplyr::filter(
@@ -267,7 +267,7 @@
     )
 
     new_edges <- base::as.vector(base::t(new_edges))
-    network3 <- igraph::add.edges(network3, new_edges)
+    network3 <- igraph::add_edges(network3, new_edges)
 
     igraph::V(network3)$size <- (max(l2) + abs(min(l2))) * 2
 

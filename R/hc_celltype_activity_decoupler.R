@@ -151,7 +151,7 @@
     get_net_genes <- function() {
         merged_net <- hcobject[["integrated_output"]][["merged_net"]]
         if (base::is.null(merged_net)) stop("Missing integrated network.")
-        g <- igraph::get.vertex.attribute(merged_net, "name")
+        g <- igraph::vertex_attr(merged_net, "name")
         g <- base::unique(base::toupper(base::trimws(base::as.character(g))))
         g[!base::is.na(g) & g != ""]
     }

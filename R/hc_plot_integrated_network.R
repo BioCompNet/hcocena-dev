@@ -94,7 +94,7 @@
 
     igraph::V(network)$color <- gene_to_cluster$color
     if ("white" %in% base::unique(gene_to_cluster$color)) {
-        network <- igraph::delete.vertices(
+        network <- igraph::delete_vertices(
             network,
             gene_to_cluster[gene_to_cluster$color == "white", ] %>% dplyr::pull(
                 .,
@@ -175,7 +175,7 @@
     } else {
         l <- layout %>% base::as.data.frame()
         l <- l[base::match(
-            igraph::get.vertex.attribute(network)$name,
+            igraph::vertex_attr(network)$name,
             base::rownames(l)
         ), ]
         l[] <- base::lapply(l, as.numeric)
@@ -191,7 +191,7 @@
         mean_coord_y <- stats::median(l[, 2])
         new_indeces <- base::match(
             new_genes_df$label,
-            igraph::get.vertex.attribute(network)$name
+            igraph::vertex_attr(network)$name
         )
         new_genes_df$coords_x <- l[new_indeces, 1]
         new_genes_df$coords_y <- l[new_indeces, 2]
@@ -264,14 +264,14 @@
         new_genes_df <- base::rbind(new_genes_df_l, new_genes_df_r)
 
 
-        network2 <- igraph::add.vertices(network,
+        network2 <- igraph::add_vertices(network,
             nv = base::length(new_genes_df$name),
             attr = list(name = new_genes_df$name)
         )
         new_labels <- base::lapply(
-            igraph::get.vertex.attribute(network2)$name,
+            igraph::vertex_attr(network2)$name,
             function(x) {
-                if (x %in% igraph::get.vertex.attribute(network)$name) {
+                if (x %in% igraph::vertex_attr(network)$name) {
                     NA
                 } else {
                     dplyr::filter(new_genes_df, name == x) %>%
@@ -286,24 +286,24 @@
             base::c(
                 base::match(
                     new_genes_df$label,
-                    igraph::get.vertex.attribute(network2)$name
+                    igraph::vertex_attr(network2)$name
                 ),
                 base::match(
                     new_genes_df$name,
-                    igraph::get.vertex.attribute(network2)$name
+                    igraph::vertex_attr(network2)$name
                 )
             ),
             ncol = 2, byrow = FALSE
         )
         new_edges <- base::as.vector(base::t(new_edges))
 
-        network2 <- igraph::add.edges(network2, new_edges)
+        network2 <- igraph::add_edges(network2, new_edges)
 
-        new_edge_color <- base::apply(igraph::get.edgelist(
+        new_edge_color <- base::apply(igraph::as_edgelist(
             network2
         ), 1, function(x) {
             if (x[2] %in% new_genes_df$name) {
-                igraph::get.vertex.attribute(
+                igraph::vertex_attr(
                     network2,
                     name = "color",
                     index = x[1]
@@ -314,12 +314,12 @@
         })
 
         new_label_color <- base::lapply(
-            igraph::get.vertex.attribute(network2)$name,
+            igraph::vertex_attr(network2)$name,
             function(x) {
                 if (x %in% new_genes_df$name) {
                     tmp_gene_n <- dplyr::filter(new_genes_df, name == x) %>%
                         dplyr::pull(., label)
-                    igraph::get.vertex.attribute(
+                    igraph::vertex_attr(
                         network2,
                         name = "color",
                         index = tmp_gene_n
@@ -332,7 +332,7 @@
 
 
         new_frame_color <- base::lapply(
-            igraph::get.vertex.attribute(network2)$name,
+            igraph::vertex_attr(network2)$name,
             function(x) {
                 if (x %in% new_genes_df$name) {
                     "white"

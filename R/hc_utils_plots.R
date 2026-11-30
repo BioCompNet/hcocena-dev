@@ -384,6 +384,6 @@ network_filt <- function(hcobject) {
     gtc <- .hc_gene_to_cluster_impl(hcobject = hcobject)
     network <- hcobject[["integrated_output"]][["merged_net"]]
     del_v <- igraph::V(network)$name[!igraph::V(network)$name %in% gtc$gene]
-    network <- igraph::delete.vertices(network, del_v)
+    network <- igraph::delete_vertices(network, del_v)
     return(network)
 }
