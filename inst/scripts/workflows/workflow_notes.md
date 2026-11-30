@@ -37,6 +37,5 @@ for helpers that previously required manual object bridging:
 
 If these documents are updated further, keep them on this GitHub-only
 `workflows` branch or move them into a separate companion repository such as
-`hcocena-workflows`. Avoid adding them back to the Bioconductor submission
-branch unless they are intentionally converted into maintained package
-vignettes.
+`hcocena-workflows`. Avoid adding them back to the Bioconductor package
+unless they are intentionally converted into maintained package vignettes.

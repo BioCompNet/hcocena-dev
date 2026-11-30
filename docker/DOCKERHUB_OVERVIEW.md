@@ -77,7 +77,8 @@ Login:
 
 ## Project links
 
-- Package (Bioconductor submission): https://github.com/BioCompNet/hcocena
+- Package on Bioconductor: https://bioconductor.org/packages/hcocena
+- Package source: https://github.com/BioCompNet/hcocena
 - Docker setup and development repository: https://github.com/BioCompNet/hcocena-dev
 - Docker Hub tags: https://hub.docker.com/r/therealtomek/hcocena/tags
 

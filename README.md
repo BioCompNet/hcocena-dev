@@ -44,16 +44,21 @@ LLM-assisted module interpretation.
 
 ## Installation
 
-After Bioconductor acceptance:
+`hcocena` was accepted into Bioconductor in November 2026. It is available from
+Bioconductor devel now and will be part of the next Bioconductor release
+([package page](https://bioconductor.org/packages/hcocena)):
 
 ```r
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
   install.packages("BiocManager")
 }
+# until the next Bioconductor release, install from devel:
+BiocManager::install("hcocena", version = "devel")
+# after the next release:
 BiocManager::install("hcocena")
 ```
 
-For local development or pre-submission testing from a checkout:
+For local development from a checkout:
 
 ```r
 install.packages("remotes")
