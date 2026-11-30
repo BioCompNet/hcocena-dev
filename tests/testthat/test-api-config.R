@@ -434,8 +434,12 @@ test_that("a ChEA3 outage gives a clear error instead of a JSON error", {
     fake_response <- function(status, body) {
         structure(
             list(
+                url = "https://maayanlab.cloud/chea3/api/enrich/",
                 status_code = status, content = charToRaw(body),
-                headers = list(`content-type` = "text/html")
+                headers = structure(
+                    list(`Content-Type` = "text/html; charset=utf-8"),
+                    class = c("insensitive", "list")
+                )
             ),
             class = "response"
         )
