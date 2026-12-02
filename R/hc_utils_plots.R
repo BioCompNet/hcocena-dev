@@ -74,7 +74,7 @@ plot_TF <- function(hubs_df, hcobject) {
         row_names_gp = grid::gpar(fontsize = 8),
         column_names_gp = grid::gpar(fontsize = 8), column_title = title_plot
     )
-    return(p)
+    return(.hc_heatmap_release_env(p))
 }
 
 #' Change Colour Transparency

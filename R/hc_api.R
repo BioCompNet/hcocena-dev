@@ -67,6 +67,14 @@ hc_set_paths <- function(
     )
     dir_output <- .hc_normalize_path_value(dir_output, "dir_output")
 
+    # Many writers build file names as paste0(dir_output, save_folder, ...), so
+    # every directory is stored with a trailing slash (as `hc_check_dirs()`
+    # does). Without it, "out" + "hcocena_output" became "outhcocena_output".
+    dir_count_data <- .hc_dir_with_trailing_slash(dir_count_data)
+    dir_annotation <- .hc_dir_with_trailing_slash(dir_annotation)
+    dir_reference_files <- .hc_dir_with_trailing_slash(dir_reference_files)
+    dir_output <- .hc_dir_with_trailing_slash(dir_output)
+
     hc@config@paths <- S4Vectors::DataFrame(
         dir_count_data = dir_count_data,
         dir_annotation = dir_annotation,
@@ -81,6 +89,14 @@ hc_set_paths <- function(
     x <- base::as.character(x[[1]])
     x <- base::gsub("\\\\", "/", x)
     if (base::grepl("/$", x)) x else base::paste0(x, "/")
+}
+
+# Like `.hc_path_with_trailing_slash()`, but keeps `FALSE` (path not used).
+.hc_dir_with_trailing_slash <- function(x) {
+    if (base::isFALSE(x)) {
+        return(FALSE)
+    }
+    .hc_path_with_trailing_slash(x)
 }
 
 .hc_scalar_or_null <- function(x, arg_name) {
@@ -1072,6 +1088,41 @@ hc_define_layers <- function(
     .hc_import_layer_tables(hc, tables)
 }
 
+#' Stop on feature names hCoCena cannot store
+#'
+#' Module members are kept as comma separated strings (`gene_n` in the cluster
+#' information), so a gene or feature name with a comma would be split into
+#' two unknown names later on. Metabolite and lipid names often contain commas
+#' (e.g. "1,2-dipalmitoyl-GPC"). Fail early with a clear message instead of a
+#' validity error after clustering.
+#' @param features Feature (row) names of one layer.
+#' @param layer_cfg `hc@config@layer`, for the layer name in the message.
+#' @param i Index of the layer.
+#' @noRd
+.hc_check_feature_names <- function(features, layer_cfg, i) {
+    bad <- features[base::grepl(",", features, fixed = TRUE)]
+    if (base::length(bad) == 0) {
+        return(invisible(NULL))
+    }
+    layer <- if ("layer_name" %in% base::colnames(layer_cfg)) {
+        base::as.character(layer_cfg$layer_name[[i]])
+    } else {
+        base::as.character(layer_cfg$layer_id[[i]])
+    }
+    stop(
+        base::length(bad), " feature name(s) of layer `", layer,
+        "` contain a comma, which hCoCena uses to separate module members: ",
+        base::paste0(
+            "\"", bad[base::seq_len(base::min(3L, base::length(bad)))], "\"",
+            collapse = ", "
+        ),
+        if (base::length(bad) > 3) ", ..." else "",
+        ". Replace the commas before defining the layers, e.g. ",
+        "rownames(x) <- gsub(\",\", \";\", rownames(x), fixed = TRUE).",
+        call. = FALSE
+    )
+}
+
 #' Put the expression tables and annotations of all layers into the object
 #'
 #' Removes genes with zero variance, checks that expression and annotation
@@ -1087,6 +1138,7 @@ hc_define_layers <- function(
         lid <- as.character(layer_cfg$layer_id[[i]])
         counts <- tables[[i]]$counts
         anno <- tables[[i]]$anno
+        .hc_check_feature_names(base::rownames(counts), layer_cfg, i)
 
         var.df <- rank_variance(counts)
         if (base::all(base::is.na(var.df$variance))) {

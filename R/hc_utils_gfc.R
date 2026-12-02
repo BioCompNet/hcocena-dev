@@ -246,6 +246,8 @@ heatmap_network_genes <- function(
         raster_device = hm_raster_device,
         heatmap_legend_param = list(title = "scaled expr.")
     )
+    # the heatmap is stored in the object; keep no function frame in it
+    heatmap_filtered_counts <- .hc_heatmap_release_env(heatmap_filtered_counts)
 
     if (plot_HM) {
         ComplexHeatmap::plot.Heatmap(heatmap_filtered_counts)

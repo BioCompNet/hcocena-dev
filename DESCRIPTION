@@ -1,7 +1,7 @@
 Package: hcocena
 Title: Horizontal Integration and Analysis of Multiple Transcriptomics
         Datasets
-Version: 0.99.14
+Version: 0.99.15
 Authors@R: c(
     person(given = "Lisa",
            family = "Holsten",
@@ -50,7 +50,7 @@ Imports: circlize, clusterProfiler (>= 3.18.1), ComplexHeatmap (>= 2.6.2),
     (>= 1.1-2), readr (>= 2.0.1), reshape2, S4Vectors, scales (>= 1.1.1),
     stringi (>= 1.6.2), stringr (>= 1.5.1), SummarizedExperiment, tibble (>=
     3.1.2), tidyselect (>= 1.1.1), zip (>= 2.3.0)
-Suggests: BiocFileCache, BiocStyle, Cairo (>= 1.5-12.2), CALIBERrfimpute, clipr, decoupleR,
+Suggests: BiocFileCache, BiocGenerics, BiocStyle, Cairo (>= 1.5-12.2), CALIBERrfimpute, clipr, decoupleR,
     dorothea, ellmer, emmeans, factoextra (>= 1.0.7), ggh4x, ggrepel,
     graphlayouts, GSVA, htmlwidgets, knitr (>= 1.33), limma, lme4, mice,
     networkD3 (>= 0.4), nlme, OmnipathR, plotly (>= 4.9.4.1), png, progeny,

@@ -1,3 +1,33 @@
+#' Drop the calling environment ComplexHeatmap keeps in a heatmap
+#'
+#' `ComplexHeatmap::Heatmap()` stores `parent.frame()` in
+#' `heatmap_param$calling_env`, to evaluate glue titles when the heatmap is
+#' drawn. For a heatmap built inside an hcocena function this is a function
+#' frame with all its local objects and promises. Stored in the analysis
+#' object, it made `saveRDS()` fail with "evaluation nested too deeply" (seen
+#' for the heatmap of part 2 on a network of 1,300 nodes): with
+#' SummarizedExperiment attached, `saveRDS()` is the BiocGenerics generic,
+#' which first walks the object, including the bindings of every environment
+#' in it, looking for out-of-memory data. Any environment that leads back to
+#' the object (a function frame, or the global environment that holds it)
+#' sends this walk round in a loop. Stored heatmaps therefore get a new, empty
+#' environment whose parent is the base environment.
+#' @param ht A `Heatmap` or `HeatmapList`; anything else is returned as is.
+#' @noRd
+.hc_heatmap_release_env <- function(ht) {
+    if (inherits(ht, "Heatmap")) {
+        ht@heatmap_param$calling_env <- new.env(parent = baseenv())
+    } else if (inherits(ht, "HeatmapList")) {
+        for (i in seq_along(ht@ht_list)) {
+            if (inherits(ht@ht_list[[i]], "Heatmap")) {
+                ht@ht_list[[i]]@heatmap_param$calling_env <-
+                    new.env(parent = baseenv())
+            }
+        }
+    }
+    ht
+}
+
 .hc_heatmap_extract_matrix <- function(heatmap_obj) {
     if (inherits(heatmap_obj, "Heatmap")) {
         return(tryCatch(heatmap_obj@matrix, error = function(e) NULL))

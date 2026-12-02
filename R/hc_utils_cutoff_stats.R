@@ -581,6 +581,62 @@ rsquaredfun <- function(
     ws
 }
 
+#' Choose the optimal correlation cutoff from the cutoff statistics
+#'
+#' Each cutoff is scored by a weighted sum of the max-normalised criteria
+#' (R² 0.5, edges 0.1, nodes 0.5, number of networks -1). On its own this score
+#' grows with the size of the network, so for dense data it always returned
+#' the lowest cutoff of the grid, where the network is one large, unstructured
+#' component. The score is therefore only compared between cutoffs whose
+#' scale-free fit is close to the best one (R² at least the maximum minus
+#' `r2_tolerance`). The maximum is taken over cutoffs that keep at least
+#' `min_node_fraction` of the largest network, so that a handful of nodes with
+#' a noisy R² cannot set it. A warning is given when the choice is still the
+#' lowest cutoff tested.
+#' @param cutoff_stats_concise Data frame with the columns `R.squared`,
+#'   `no_edges`, `no_nodes` and `no_of_networks` and the cutoffs as row names.
+#' @param r2_tolerance How far below the best R² a cutoff may lie.
+#' @param min_node_fraction Minimum network size, relative to the largest
+#'   network, for a cutoff to count towards the best R².
+#' @return The chosen cutoff (numeric scalar).
+#' @noRd
+.hc_select_optimal_cutoff <- function(cutoff_stats_concise,
+                                      r2_tolerance = 0.05,
+                                      min_node_fraction = 0.1) {
+    crit <- c("R.squared", "no_edges", "no_nodes", "no_of_networks")
+    nPT <- .normalize_by_max(cutoff_stats_concise[, crit])
+    w <- base::c(0.5, 0.1, 0.5, -1)
+    base::names(w) <- crit
+    ws <- .weighted_sum(nPT, w)
+
+    cutoffs <- base::as.numeric(base::rownames(cutoff_stats_concise))
+    r2 <- base::as.numeric(cutoff_stats_concise[["R.squared"]])
+    nodes <- base::as.numeric(cutoff_stats_concise[["no_nodes"]])
+
+    sized <- base::is.finite(r2) &
+        nodes >= min_node_fraction * base::max(nodes, na.rm = TRUE)
+    keep <- base::rep(TRUE, base::length(ws))
+    if (base::any(sized)) {
+        best_r2 <- base::max(r2[sized])
+        keep <- base::is.finite(r2) & r2 >= best_r2 - r2_tolerance
+    }
+    keep <- keep & base::is.finite(ws)
+    if (!base::any(keep)) {
+        keep <- base::is.finite(ws)
+    }
+
+    chosen <- cutoffs[keep][base::which.max(ws[keep])]
+    if (base::length(cutoffs) > 1 && chosen == base::min(cutoffs)) {
+        warning(
+            "The optimal cutoff (", chosen, ") is the lowest cutoff tested. ",
+            "A lower `min_corr` in hc_set_layer_settings() may give a better ",
+            "one; check hc_plot_cutoffs() before using it.",
+            call. = FALSE
+        )
+    }
+    chosen
+}
+
 #' Reshape Cutoff Statistics
 #'
 #' The function reshapes the cutoff statistics for downstream usage.
@@ -603,21 +659,7 @@ reshape_cutoff_stats <- function(cutoff_stats) {
         warning("cutoff_stats_concise is empty", call. = FALSE)
         return(base::data.frame())
     }
-    nPT <- .normalize_by_max(
-        cutoff_stats_concise[, c(
-            "R.squared",
-            "no_edges",
-            "no_nodes",
-            "no_of_networks"
-        )]
-    )
-    w <- base::c(0.5, 0.1, 0.5, -1)
-    base::names(w) <- base::colnames(nPT)
-    ws <- .weighted_sum(nPT, w)
-    ranked_ws <- base::rank(-ws) %>% base::sort()
-
-
-    calculated_optimal_cutoff <- base::as.numeric(base::names(ranked_ws[1]))
+    calculated_optimal_cutoff <- .hc_select_optimal_cutoff(cutoff_stats_concise)
 
 
     stats_calculated_optimal_cutoff <- cutoff_stats[cutoff_stats[["cutoff"]] == calculated_optimal_cutoff, c("degree", "Probs")]

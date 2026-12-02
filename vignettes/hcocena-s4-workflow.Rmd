@@ -260,6 +260,11 @@ fragments and you lose most of your genes.
     degree. A cutoff with a beautiful R² over eleven surviving genes is
     useless.
 
+Only cutoffs whose R² lies within 0.05 of the best fit are considered; among
+them, the one that keeps the most nodes and edges in the fewest separate
+networks wins. If that is the lowest cutoff of the grid, `hcocena` warns, and
+a lower `min_corr` in `hc_set_layer_settings()` may be worth a try.
+
 ```{r cutoff, results = "hide", message = FALSE}
 hc <- hc_set_cutoff(hc, auto = TRUE)
 ```

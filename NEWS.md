@@ -1,3 +1,35 @@
+# hcocena 0.99.15
+
+Fixes found while building one network of genes and metabolites measured on
+the same samples.
+
+- Automatic cutoff (`hc_set_cutoff(auto = TRUE)`): the score of a cutoff grows
+  with the number of nodes and edges, so for dense data it returned the lowest
+  cutoff of the grid, where the network is one large component without module
+  structure (0.70 with 300,000 edges in the case that showed it). The score is
+  now only compared between cutoffs whose scale-free fit (R²) lies within 0.05
+  of the best one; the best fit is taken over cutoffs that keep at least 10 %
+  of the largest network. A warning is given when the choice is still the
+  lowest cutoff tested. The example data choose the same cutoffs as before.
+- `hc_set_paths()` stores every directory with a trailing slash, as
+  `hc_check_dirs()` already did. Several writers build paths as
+  `paste0(dir_output, save_folder)`, so `dir_output = "/x/out"` without the
+  slash put part of the output into a folder "/x/outhcocena_output" next to
+  the output directory.
+- Feature names with a comma are rejected with a clear message when the
+  layers are defined or read. Module members are stored as comma separated
+  strings, so such names (common for metabolites and lipids, e.g.
+  "N,N-dimethylglycine") were split later and failed the validity check after
+  clustering.
+- `saveRDS()` of the object after `hc_run_expression_analysis_2()` could fail
+  with "evaluation nested too deeply" (seen for a network of 1,300 nodes).
+  ComplexHeatmap keeps the environment a heatmap was created in, and the
+  heatmap of part 2 stored the frame of an internal function. With
+  SummarizedExperiment attached, `saveRDS()` is the BiocGenerics version,
+  which first walks every environment in the object looking for out-of-memory
+  data; an environment that leads back to the object made this walk loop.
+  Stored heatmaps now get an empty environment instead.
+
 # hcocena 0.99.14
 
 First update after acceptance into Bioconductor.
