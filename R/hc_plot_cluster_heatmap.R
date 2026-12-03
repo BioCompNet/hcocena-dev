@@ -148,9 +148,6 @@
 #'  labels (`***`, `**`, `*`).
 #' @param module_significance_annotation_name Column name displayed above the
 #'  significance annotation.
-#' @param feature_groups,feature_group_colors,feature_group_label Type of each
-#'  feature (named vector), colours per type and title of the stacked bar of
-#'  feature types per module; see `hc_plot_cluster_heatmap()`.
 #' @noRd
 
 
@@ -206,11 +203,7 @@
         0.05
     ),
     module_significance_annotation_name = "sig",
-    write_module_tables = TRUE,
-    feature_groups = NULL,
-    feature_group_colors = NULL,
-    feature_group_label = "feature type",
-    hcobject
+    write_module_tables = TRUE, hcobject
 ) {
     on.exit(base::rm(hcobject), add = TRUE)
     plot_cluster_heatmap_new(
@@ -261,11 +254,7 @@
         module_significance_width_cm = module_significance_width_cm,
         module_significance_p_cutoffs = module_significance_p_cutoffs,
         module_significance_annotation_name = module_significance_annotation_name,
-        write_module_tables = write_module_tables,
-        feature_groups = feature_groups,
-        feature_group_colors = feature_group_colors,
-        feature_group_label = feature_group_label,
-        hcobject = hcobject
+        write_module_tables = write_module_tables, hcobject = hcobject
     )
 }
 
@@ -987,18 +976,9 @@ plot_cluster_heatmap_new <- function(
         0.05
     ),
     module_significance_annotation_name = "sig",
-    write_module_tables = TRUE,
-    feature_groups = NULL,
-    feature_group_colors = NULL,
-    feature_group_label = "feature type",
-    hcobject
+    write_module_tables = TRUE, hcobject
 ) {
     on.exit(base::rm(hcobject), add = TRUE)
-    feature_groups <- .hc_hm_check_feature_groups(
-        feature_groups = feature_groups,
-        feature_group_colors = feature_group_colors,
-        feature_group_label = feature_group_label
-    )
     pdf_width_is_default <- isTRUE(all.equal(as.numeric(pdf_width), 50))
     pdf_height_is_default <- isTRUE(all.equal(as.numeric(pdf_height), 30))
     part <- .hc_hm_check_label_args(
@@ -1134,8 +1114,7 @@ plot_cluster_heatmap_new <- function(
         user_set_module_box_width_cm = user_set_module_box_width_cm,
         user_set_gene_count_fontsize = user_set_gene_count_fontsize,
         user_set_gene_count_pt_size = user_set_gene_count_pt_size,
-        write_module_tables = write_module_tables,
-        feature_groups = feature_groups
+        write_module_tables = write_module_tables
     )
     hm_w_lgd <- part$hm_w_lgd
     hcobject <- part$hcobject
@@ -1603,8 +1582,7 @@ plot_cluster_heatmap_new <- function(
     user_set_module_box_width_cm,
     user_set_gene_count_fontsize,
     user_set_gene_count_pt_size,
-    write_module_tables,
-    feature_groups = NULL
+    write_module_tables
 ) {
     on.exit(base::rm(hcobject), add = TRUE)
     part <- .hc_hm_prepare_rows(
@@ -1651,20 +1629,6 @@ plot_cluster_heatmap_new <- function(
     max_sig_stars <- part$max_sig_stars
     max_chars <- part$max_chars
     part <- NULL
-
-    # Feature groups (e.g. genes and metabolites) per module: a stacked count
-    # bar next to the module boxes, in the row order of c_df like the module
-    # sizes. It replaces the plain bar of module sizes.
-    if (!base::is.null(feature_groups)) {
-        fg_clusters <- base::as.character(c_df$color)
-        feature_group_entry <- .hc_hm_feature_group_entry(
-            fg = feature_groups,
-            cluster_gene_map = .hc_hm_build_cluster_gene_map(c_df, fg_clusters),
-            clusters = fg_clusters
-        )
-        enrichment_entries <- c(list(feature_group_entry), enrichment_entries)
-        show_gene_bar <- FALSE
-    }
 
     part <- .hc_hm_prepare_layout(
         hcobject = hcobject,
@@ -2268,15 +2232,6 @@ plot_cluster_heatmap_new <- function(
     enrichment_slot_bar_width_cm <- if (show_celltype_bars) 2.2 * anno_scale else 0
     enrichment_slot_text_width_cm <- if (show_celltype_text) celltype_bar_dominant_width_cm * anno_scale else 0
     enrichment_slot_gap_cm <- 0.15 * anno_scale
-    part_fg <- .hc_hm_split_feature_group_entry(enrichment_entries)
-    feature_group_entry <- part_fg$feature_group
-    enrichment_entries <- part_fg$enrichment_entries
-    part_fg <- NULL
-    feature_group_width_cm <- if (base::is.null(feature_group_entry)) {
-        0
-    } else {
-        2.5 * anno_scale
-    }
     n_enrichment_slots <- base::length(enrichment_entries)
     enrichment_total_width_cm <- if (n_enrichment_slots > 0) {
         (n_enrichment_slots * (enrichment_slot_bar_width_cm + enrichment_slot_text_width_cm)) +
@@ -2289,8 +2244,7 @@ plot_cluster_heatmap_new <- function(
         gene_bar_width_cm_use +
         module_sig_width_cm_scaled +
         (0.8 * anno_scale)
-    row_annotation_total_width_cm <- base_row_width_cm +
-        enrichment_total_width_cm + feature_group_width_cm
+    row_annotation_total_width_cm <- base_row_width_cm + enrichment_total_width_cm
     module_label_fit_use <- .hc_module_label_fit_pt(
         module_label_pt_size = module_label_pt_size_draw,
         module_box_width_cm = module_box_width_cm_use,
@@ -2364,17 +2318,11 @@ plot_cluster_heatmap_new <- function(
     )
 
     lgd_list_local <- if (isTRUE(build_legends)) list() else NULL
-    ha_annos <- .hc_hm_count_annotations(
-        module_box_anno = module_box_anno,
-        gene_text_anno = gene_text_anno,
-        gene_bar_anno = gene_bar_anno,
-        feature_group_entry = feature_group_entry,
-        feature_group_width_cm = feature_group_width_cm
+    ha_annos <- list(
+        modules = module_box_anno,
+        `# genes` = gene_text_anno,
+        genes = gene_bar_anno
     )
-    if (!base::is.null(feature_group_entry) && isTRUE(build_legends)) {
-        lgd_list_local[[base::length(lgd_list_local) + 1]] <-
-            .hc_hm_feature_group_legend(feature_group_entry)
-    }
     if (isTRUE(show_module_sig)) {
         sig_anno_name <- module_significance_annotation_name
         if (sig_anno_name %in% base::names(ha_annos)) {
@@ -3791,12 +3739,6 @@ plot_cluster_heatmap_new <- function(
         width_cm = module_sig_width_cm_use
     )
 
-    part_fg <- .hc_hm_split_feature_group_entry(enrichment_entries)
-    feature_group_entry <- part_fg$feature_group
-    enrichment_entries <- part_fg$enrichment_entries
-    part_fg <- NULL
-    feature_group_width_cm <- if (base::is.null(feature_group_entry)) 0 else 2.5
-
     base_row_width_cm <- module_box_width_cm_draw +
         if (show_gene_text) {
             1.2
@@ -3824,21 +3766,14 @@ plot_cluster_heatmap_new <- function(
     } else {
         0
     }
-    row_annotation_total_width_cm <- base_row_width_cm +
-        enrichment_total_width_cm + feature_group_width_cm
+    row_annotation_total_width_cm <- base_row_width_cm + enrichment_total_width_cm
 
     lgd_list <- list()
-    ha_annos <- .hc_hm_count_annotations(
-        module_box_anno = module_box_anno,
-        gene_text_anno = gene_text_anno,
-        gene_bar_anno = gene_bar_anno,
-        feature_group_entry = feature_group_entry,
-        feature_group_width_cm = feature_group_width_cm
+    ha_annos <- list(
+        modules = module_box_anno,
+        `# genes` = gene_text_anno,
+        genes = gene_bar_anno
     )
-    if (!base::is.null(feature_group_entry)) {
-        lgd_list[[base::length(lgd_list) + 1]] <-
-            .hc_hm_feature_group_legend(feature_group_entry)
-    }
     if (isTRUE(show_module_sig)) {
         sig_anno_name <- module_significance_annotation_name
         if (sig_anno_name %in% base::names(ha_annos)) {

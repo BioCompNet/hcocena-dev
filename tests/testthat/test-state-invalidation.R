@@ -76,31 +76,6 @@ test_that("re-applying the same layer settings keeps the analysis", {
     expect_true(has_modules(same))
 })
 
-test_that("top_var = 'all' is compared without a coercion warning", {
-    # the settings were compared with as.numeric(), which warned
-    # "NAs introduced by coercion" on every call with top_var = "all"
-    hc <- fixture()
-    # as if the analysis had been run with all genes
-    hc@config@layer$top_var <- c("all", "all")
-    cfg <- hc@config@layer
-    settings <- function(top_var) {
-        suppressMessages(hc_set_layer_settings(
-            hc,
-            top_var = top_var,
-            min_corr = as.numeric(cfg$min_corr),
-            range_cutoff_length = as.numeric(cfg$range_cutoff_length),
-            print_distribution_plots = as.logical(cfg$print_distribution_plots)
-        ))
-    }
-    expect_no_warning(same <- settings("all"))
-    expect_true(has_network(same))
-    expect_true(has_modules(same))
-
-    expect_no_warning(changed <- settings(50))
-    expect_false(has_network(changed))
-    expect_false(has_modules(changed))
-})
-
 test_that("a new cutoff discards the network but keeps the correlations", {
     hc <- fixture()
     before_part1 <- n_part(hc, "part1")

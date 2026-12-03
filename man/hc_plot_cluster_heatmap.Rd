@@ -4,36 +4,13 @@
 \alias{hc_plot_cluster_heatmap}
 \title{Plot module heatmap (S4 API)}
 \usage{
-hc_plot_cluster_heatmap(
-  hc,
-  file_name = "Heatmap_modules.pdf",
-  feature_groups = NULL,
-  feature_group_colors = NULL,
-  feature_group_label = "feature type",
-  ...
-)
+hc_plot_cluster_heatmap(hc, file_name = "Heatmap_modules.pdf", ...)
 }
 \arguments{
 \item{hc}{A \code{HCoCenaExperiment}.}
 
 \item{file_name}{Optional export file name for the module heatmap.
 Defaults to \code{"Heatmap_modules.pdf"}. Use \code{FALSE} to skip file export.}
-
-\item{feature_groups}{Optional named character vector or factor that gives
-the type of each feature, named by the feature (node) names of the
-network, e.g. \code{"gene"} or \code{"metabolite"} when several omics are combined
-in one network. If given, a stacked bar next to the module boxes shows
-how many features of each type every module contains, and the module size
-column is headed "# features". Factor levels set the order of the groups;
-features not named are counted as "no group". Default \code{NULL}: no bar.
-Heatmaps redrawn by other functions (e.g. with enrichment results) do
-not show the bar.}
-
-\item{feature_group_colors}{Optional colours named by group. By default a
-fixed palette is used.}
-
-\item{feature_group_label}{Title of the stacked bar and its legend.
-Default \code{"feature type"}.}
 
 \item{...}{Additional plotting arguments forwarded to the heatmap backend,
 including \code{smart_column_gaps}, \code{column_gap_by}, and \code{column_gap_mm}.}
@@ -47,17 +24,4 @@ Plot module heatmap (S4 API)
 \examples{
 hc <- hc_example_data("clustered")
 hc <- hc_plot_cluster_heatmap(hc, file_name = FALSE)
-
-# type of each feature, e.g. for a network of genes and metabolites
-nodes <- igraph::V(hc_graph(hc))$name
-type <- stats::setNames(
-    ifelse(seq_along(nodes) \%\% 5 == 0, "metabolite", "gene"),
-    nodes
-)
-hc <- hc_plot_cluster_heatmap(
-    hc,
-    file_name = FALSE,
-    feature_groups = type,
-    feature_group_label = "omics"
-)
 }

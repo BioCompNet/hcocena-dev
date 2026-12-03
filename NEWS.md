@@ -1,32 +1,17 @@
-# hcocena 0.99.15
+# hcocena 0.99.16
 
-Fixes and one addition found while building one network of genes and
-metabolites measured on the same samples.
+Three bug fixes. Version 0.99.15 also had a bar of feature types (e.g. genes
+and metabolites) next to the module heatmap, a new rule for the automatic
+cutoff, a check for commas in feature names and a fix for a coercion warning
+with `top_var = "all"`. All four are taken out again: the integration of
+different omics belongs in vCoCena, and the automatic cutoff stays as
+published.
 
-- `hc_plot_cluster_heatmap()` gains `feature_groups`, a named vector with the
-  type of each feature (e.g. gene or metabolite). A stacked bar next to the
-  module boxes then shows how many features of each type every module
-  contains, with a legend; the module size column is headed "# features".
-  `feature_group_colors` and `feature_group_label` set colours and title.
-
-- Automatic cutoff (`hc_set_cutoff(auto = TRUE)`): the score of a cutoff grows
-  with the number of nodes and edges, so for dense data it returned the lowest
-  cutoff of the grid, where the network is one large component without module
-  structure (0.70 with 300,000 edges in the case that showed it). The score is
-  now only compared between cutoffs whose scale-free fit (R²) lies within 0.05
-  of the best one; the best fit is taken over cutoffs that keep at least 10 %
-  of the largest network. A warning is given when the choice is still the
-  lowest cutoff tested. The example data choose the same cutoffs as before.
 - `hc_set_paths()` stores every directory with a trailing slash, as
   `hc_check_dirs()` already did. Several writers build paths as
   `paste0(dir_output, save_folder)`, so `dir_output = "/x/out"` without the
   slash put part of the output into a folder "/x/outhcocena_output" next to
   the output directory.
-- Feature names with a comma are rejected with a clear message when the
-  layers are defined or read. Module members are stored as comma separated
-  strings, so such names (common for metabolites and lipids, e.g.
-  "N,N-dimethylglycine") were split later and failed the validity check after
-  clustering.
 - `saveRDS()` of the object after `hc_run_expression_analysis_2()` could fail
   with "evaluation nested too deeply" (seen for a network of 1,300 nodes).
   ComplexHeatmap keeps the environment a heatmap was created in, and the
@@ -35,9 +20,6 @@ metabolites measured on the same samples.
   which first walks every environment in the object looking for out-of-memory
   data; an environment that leads back to the object made this walk loop.
   Stored heatmaps now get an empty environment instead.
-- `hc_set_layer_settings()` no longer warns "NAs introduced by coercion"
-  for `top_var = "all"`. To tell whether the settings changed, numbers are
-  compared as numbers and anything else as text.
 - The module heatmap failed with "promise already under evaluation" when it
   was drawn inside the argument `hc` of a user function, e.g.
   `f(hc_plot_cluster_heatmap(hc))` with `f <- function(hc)`: an internal
