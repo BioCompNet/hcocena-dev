@@ -87,7 +87,16 @@
             if (!base::exists(nm, envir = frame, inherits = FALSE)) {
                 next
             }
-            value <- base::get(nm, envir = frame, inherits = FALSE)
+            # An argument `hc` of a calling function can be the promise that
+            # is being evaluated right now, e.g. f(hc_plot_cluster_heatmap(hc))
+            # with f <- function(hc); reading it fails, so leave it alone.
+            value <- tryCatch(
+                base::get(nm, envir = frame, inherits = FALSE),
+                error = function(e) NULL
+            )
+            if (base::is.null(value)) {
+                next
+            }
             if (identical(nm, "hc") &&
                 !methods::is(value, "HCoCenaExperiment")) {
                 next

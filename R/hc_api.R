@@ -1463,6 +1463,15 @@ hc_set_global_settings <- function(
     x
 }
 
+# One comparable string per layer setting: numbers as numbers, so integer 40
+# and double 40 match; anything else (top_var = "all") as it is. as.numeric()
+# alone turned "all" into NA with a warning on every call.
+.hc_setting_key <- function(x) {
+    txt <- base::as.character(base::unlist(x, use.names = FALSE))
+    num <- base::suppressWarnings(base::as.numeric(txt))
+    base::ifelse(base::is.na(num), txt, base::as.character(num))
+}
+
 .hc_set_layer_settings_impl <- function(
     hc,
     top_var,
@@ -1508,16 +1517,16 @@ hc_set_global_settings <- function(
         rows[[i]] <- row
     }
 
-    # Compare as numbers: these are stored with whatever type they were supplied
-    # with, so identical() would call integer 40 and double 40 a change and
-    # throw away a correct analysis.
+    # Compare numbers as numbers: these are stored with whatever type they were
+    # supplied with, so identical() would call integer 40 and double 40 a
+    # change and throw away a correct analysis.
     relevant <- c("top_var", "min_corr", "range_cutoff_length")
     settings_digest <- function(cfg) {
         keys <- base::intersect(relevant, base::colnames(cfg))
         if (base::length(keys) == 0) {
             return(NULL)
         }
-        base::unlist(base::lapply(keys, function(k) base::as.numeric(cfg[[k]])))
+        base::unlist(base::lapply(keys, function(k) .hc_setting_key(cfg[[k]])))
     }
     before <- tryCatch(
         settings_digest(hc@config@layer),
@@ -4918,22 +4927,56 @@ hc_plot_deg_dist <- function(hc) {
 #' @param hc A `HCoCenaExperiment`.
 #' @param file_name Optional export file name for the module heatmap.
 #'   Defaults to `"Heatmap_modules.pdf"`. Use `FALSE` to skip file export.
+#' @param feature_groups Optional named character vector or factor that gives
+#'   the type of each feature, named by the feature (node) names of the
+#'   network, e.g. `"gene"` or `"metabolite"` when several omics are combined
+#'   in one network. If given, a stacked bar next to the module boxes shows
+#'   how many features of each type every module contains, and the module size
+#'   column is headed "# features". Factor levels set the order of the groups;
+#'   features not named are counted as "no group". Default `NULL`: no bar.
+#'   Heatmaps redrawn by other functions (e.g. with enrichment results) do
+#'   not show the bar.
+#' @param feature_group_colors Optional colours named by group. By default a
+#'   fixed palette is used.
+#' @param feature_group_label Title of the stacked bar and its legend.
+#'   Default `"feature type"`.
 #' @param ... Additional plotting arguments forwarded to the heatmap backend,
 #'   including `smart_column_gaps`, `column_gap_by`, and `column_gap_mm`.
 #' @examples
 #' hc <- hc_example_data("clustered")
 #' hc <- hc_plot_cluster_heatmap(hc, file_name = FALSE)
+#'
+#' # type of each feature, e.g. for a network of genes and metabolites
+#' nodes <- igraph::V(hc_graph(hc))$name
+#' type <- stats::setNames(
+#'     ifelse(seq_along(nodes) %% 5 == 0, "metabolite", "gene"),
+#'     nodes
+#' )
+#' hc <- hc_plot_cluster_heatmap(
+#'     hc,
+#'     file_name = FALSE,
+#'     feature_groups = type,
+#'     feature_group_label = "omics"
+#' )
 #' @return Updated `HCoCenaExperiment`.
 #' @export
 hc_plot_cluster_heatmap <- function(
     hc,
     file_name = "Heatmap_modules.pdf",
+    feature_groups = NULL,
+    feature_group_colors = NULL,
+    feature_group_label = "feature type",
     ...
 ) {
     if (!inherits(hc, "HCoCenaExperiment")) {
         stop("`hc` must be a `HCoCenaExperiment`.")
     }
     dot_args <- list(...)
+    if (!base::is.null(feature_groups)) {
+        dot_args[["feature_groups"]] <- feature_groups
+        dot_args[["feature_group_colors"]] <- feature_group_colors
+        dot_args[["feature_group_label"]] <- feature_group_label
+    }
     if (!("module_label_numbering" %in% names(dot_args)) &&
         .hc_module_label_map_has_split_labels(
             hc@integration@cluster[["module_label_map"]]

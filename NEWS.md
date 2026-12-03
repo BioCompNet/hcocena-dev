@@ -1,7 +1,13 @@
 # hcocena 0.99.15
 
-Fixes found while building one network of genes and metabolites measured on
-the same samples.
+Fixes and one addition found while building one network of genes and
+metabolites measured on the same samples.
+
+- `hc_plot_cluster_heatmap()` gains `feature_groups`, a named vector with the
+  type of each feature (e.g. gene or metabolite). A stacked bar next to the
+  module boxes then shows how many features of each type every module
+  contains, with a legend; the module size column is headed "# features".
+  `feature_group_colors` and `feature_group_label` set colours and title.
 
 - Automatic cutoff (`hc_set_cutoff(auto = TRUE)`): the score of a cutoff grows
   with the number of nodes and edges, so for dense data it returned the lowest
@@ -29,6 +35,14 @@ the same samples.
   which first walks every environment in the object looking for out-of-memory
   data; an environment that leads back to the object made this walk loop.
   Stored heatmaps now get an empty environment instead.
+- `hc_set_layer_settings()` no longer warns "NAs introduced by coercion"
+  for `top_var = "all"`. To tell whether the settings changed, numbers are
+  compared as numbers and anything else as text.
+- The module heatmap failed with "promise already under evaluation" when it
+  was drawn inside the argument `hc` of a user function, e.g.
+  `f(hc_plot_cluster_heatmap(hc))` with `f <- function(hc)`: an internal
+  clone step read every object named `hc` in the calling frames, including
+  this unfinished argument. Such values are now skipped.
 
 # hcocena 0.99.14
 
