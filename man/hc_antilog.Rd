@@ -15,7 +15,7 @@ hc_antilog(lx, base)
 The de-logged values, in the same shape as \code{lx}.
 }
 \description{
-Inverse of \code{\link[base:Log]{base::log()}} for an arbitrary base, i.e. \code{hc_antilog(x, 2)}
+Inverse of \code{\link[base]{log}} for an arbitrary base, i.e. \code{hc_antilog(x, 2)}
 returns \code{2^x}.
 }
 \examples{

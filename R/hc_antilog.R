@@ -13,7 +13,7 @@
 
 #' Reverse a log transformation
 #'
-#' Inverse of [base::log()] for an arbitrary base, i.e. `hc_antilog(x, 2)`
+#' Inverse of \code{\link[base]{log}} for an arbitrary base, i.e. `hc_antilog(x, 2)`
 #' returns `2^x`.
 #'
 #' @param lx Numeric vector, matrix or data frame of logged values.

@@ -1,3 +1,13 @@
+# hcocena 0.99.17
+
+- PDF plots written with `ggsave()` (longitudinal plots, enrichment waves)
+  now use `grDevices::pdf()` when R has no cairo support. They always used
+  `cairo_pdf()`, which stops with "Cairo-based devices are not available for
+  this platform" on an R built without cairo, as on the current Bioconductor
+  Linux builder; this broke an example and a test there.
+- The help page of `hc_antilog()` links to the topic `log` in base instead of
+  the file `Log`, which R-devel reports as a non-topic link.
+
 # hcocena 0.99.16
 
 Three bug fixes. Version 0.99.15 also had a bar of feature types (e.g. genes

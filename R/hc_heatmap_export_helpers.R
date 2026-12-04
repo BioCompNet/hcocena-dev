@@ -1299,14 +1299,25 @@
     )
 }
 
-# Save a ggplot to both a (cairo) PDF and a PNG companion in one call.
+# PDF device for ggsave(): cairo_pdf where R has cairo, otherwise pdf(). R can
+# be built without cairo (as on a Bioconductor Linux builder), and cairo_pdf()
+# then stops with "Cairo-based devices are not available for this platform".
+.hc_ggsave_pdf_device <- function(has_cairo = isTRUE(base::capabilities("cairo"))) {
+    if (isTRUE(has_cairo)) {
+        grDevices::cairo_pdf
+    } else {
+        grDevices::pdf
+    }
+}
+
+# Save a ggplot to both a PDF and a PNG companion in one call.
 #
 # Drop-in replacement for `ggplot2::ggsave(filename = "...pdf", ...)`: the PDF
-# is written with `cairo_pdf` (matching the rest of the package) and a PNG of
-# the same dimensions is written next to it at `res` dpi. Extra `...` arguments
-# are forwarded to both saves; any `device` is ignored (PDF forces cairo_pdf,
-# PNG infers from the `.png` extension). The PNG failing only warns, so a PDF is
-# still produced.
+# is written with `cairo_pdf` where available (see `.hc_ggsave_pdf_device()`)
+# and a PNG of the same dimensions is written next to it at `res` dpi. Extra
+# `...` arguments are forwarded to both saves; any `device` is ignored (PDF uses
+# `.hc_ggsave_pdf_device()`, PNG infers from the `.png` extension). The PNG
+# failing only warns, so a PDF is still produced.
 .hc_ggsave_pdf_png <- function(
     filename,
     plot,
@@ -1339,7 +1350,7 @@
                 width = width,
                 height = height,
                 units = units,
-                device = grDevices::cairo_pdf
+                device = .hc_ggsave_pdf_device()
             ),
             dots
         )

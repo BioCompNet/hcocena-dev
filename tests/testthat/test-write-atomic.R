@@ -196,6 +196,31 @@ test_that("ggsave PDF and PNG companions use valid atomic outputs", {
     expect_length(list.files(dir, pattern = "\\.(part|backup)-"), 0)
 })
 
+test_that("ggsave PDF falls back to pdf() when R has no cairo", {
+    skip_if_not_installed("ggplot2")
+    pdf_device <- get(".hc_ggsave_pdf_device", asNamespace("hcocena"))
+    expect_identical(pdf_device(has_cairo = FALSE), grDevices::pdf)
+    expect_identical(pdf_device(has_cairo = TRUE), grDevices::cairo_pdf)
+
+    # as on an R built without cairo: the PDF must still be written
+    local_mocked_bindings(
+        .hc_ggsave_pdf_device = function(...) grDevices::pdf,
+        .package = "hcocena"
+    )
+    dir <- withr::local_tempdir()
+    final <- file.path(dir, "plot.pdf")
+    plot <- ggplot2::ggplot(
+        data.frame(x = 1:3, y = c(1, 3, 2)),
+        ggplot2::aes(x, y)
+    ) +
+        ggplot2::geom_line()
+
+    paths <- ggsave_pdf_png(final, plot, width = 4, height = 3, res = 96)
+
+    expect_true(verify_output(paths$pdf))
+    expect_identical(readBin(paths$pdf, what = "raw", n = 4), charToRaw("%PDF"))
+})
+
 test_that("verify_output_file warns on a missing or empty file", {
     dir <- withr::local_tempdir()
     missing <- file.path(dir, "nope.pdf")
