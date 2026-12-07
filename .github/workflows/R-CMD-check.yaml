@@ -50,9 +50,9 @@ jobs:
           error-on: '"warning"'
 
   bioc-devel:
-    # New packages are reviewed against Bioconductor devel, which runs on a
-    # newer R than the release jobs above. The official devel image carries
-    # the matching R and Bioconductor versions.
+    # Bioconductor builds the package on devel, which runs on a newer R than
+    # the release jobs above. The official devel image carries the matching
+    # R and Bioconductor versions.
     runs-on: ubuntu-latest
     name: R CMD check + BiocCheck (Bioconductor devel)
     container: bioconductor/bioconductor_docker:devel
@@ -105,7 +105,9 @@ jobs:
         run: |
           tarball=$(ls -1 check/hcocena_*.tar.gz 2>/dev/null | head -n 1)
           if [ -z "$tarball" ]; then R CMD build --no-manual . && tarball=$(ls -1 hcocena_*.tar.gz | head -n 1); fi
-          Rscript -e "res <- BiocCheck::BiocCheck('${tarball}', \`new-package\` = TRUE); \
+          # No `new-package` checks: hcocena is in Bioconductor since
+          # November 2026, and they now fail with "already exists".
+          Rscript -e "res <- BiocCheck::BiocCheck('${tarball}'); \
             n_err <- length(res[['error']]); n_warn <- length(res[['warning']]); \
             cat(sprintf('BiocCheck: %d ERRORS, %d WARNINGS, %d NOTES\n', \
               n_err, n_warn, length(res[['note']]))); \
